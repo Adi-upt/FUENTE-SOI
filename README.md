@@ -1,71 +1,101 @@
 # Chatbot RAG + MCP con ProjectSevera
 
 **Universidad Privada de Tacna — Facultad de Ingeniería — Escuela Profesional de Ingeniería de Sistemas**  
-**Curso:** Sistemas Operativos I  
-**Docente:** Dr. Renzo Alberto Taco Coayla  
-**Semestre Académico:** 2026-II  
-**Despliegue en vivo (Azure + IIS + HTTPS):** https://asistente-upt.sytes.net
+**Curso:** Sistemas Operativos I · **Semestre Académico:** 2026-II · **Docente:** Dr. Renzo Alberto Taco Coayla
+
+- **Sistema en producción:** [`https://asistente-upt.sytes.net`](https://asistente-upt.sytes.net)
+- **Repositorio oficial:** [`https://github.com/Adi-upt/FUENTE-SOI`](https://github.com/Adi-upt/FUENTE-SOI)
+- **Sitio del proyecto (Bootstrap 5):** [`index.html`](index.html) / [`docs/index.html`](docs/index.html)
 
 ---
 
-## Descripción del Proyecto
+## Equipo de Desarrollo
 
-Aplicación web de asistencia académica y documental para consultar documentos oficiales y manuales técnicos en formato PDF mediante lenguaje natural, integrando **Retrieval-Augmented Generation (RAG)** con citas trazables por documento y página, abstención controlada ante evidencia insuficiente y **Model Context Protocol (MCP)** de solo lectura.
-
-### Arquitectura Híbrida Distribuida (Puertos Aislados)
-- **Nodo Azure (`PARIGUANA-S01`, Windows Server 2022 + IIS):**
-  - Reverse Proxy HTTPS (`TCP 443`, Let's Encrypt) &rarr; `127.0.0.1:9080`.
-  - Backend Java 21 + Spring Boot 3.4.5 (arquitectura hexagonal: `domain`, `application`, `infrastructure`).
-  - Spring Security con cuentas en memoria protegidas con BCrypt (`estudiante` / `admin`), repositorio privado de PDFs + `metadata.json` atómico y servidor MCP local de solo lectura (`getDocumentIndexStatus`, `getServiceStatus`, `getAcademicCalendar`, `getStudentSchedule`, `getStudentTramites`).
-- **Nodo IA (`MATTEOXPC`, Windows + FastAPI + ProjectSevera):**
-  - Servicio Python FastAPI en puerto `9000` (accesible únicamente vía Tailscale VPN `100.90.5.42:9000` con `X-API-Key`).
-  - Extracción PDF página por página (`pypdf`), chunking con solapamiento, índice vectorial persistente (`FAISS` / `NumPy`), y generación con LLM local (`llama-server` / proveedor configurable).
+| Integrante | Responsabilidad principal |
+|---|---|
+| **Emerson Adilson Pariguana Yujra** | Backend Java 21 / Spring Boot, motor RAG + fallback, despliegue Azure IIS/HTTPS y pruebas en vivo |
+| **Matteo Alejandro Cutipa Peralta** | Nodo GPU ProjectSevera (`llama-server` / `MATTEOXPC`) y túnel VPN Tailscale |
+| **Andre Fernando Valdez Fernandez** | Revisión documental, pruebas funcionales y documentación |
+| **Geovani Jesús Lajo Zuela** | Investigación bibliográfica y diseño de casos de uso / requerimientos |
+| **Milagros Condori Acero** | Aseguramiento de calidad, corpus, Gold Set y matriz de pruebas |
+| **Mario Eduardo Gomez Mamani** | Seguridad, scripts de hardening y diseño de prototipo UI |
 
 ---
 
-## Estructura Oficial del Repositorio
+## Arquitectura, Patrones y Control de Cambios (U2 → U3)
+
+La solución implementa una arquitectura distribuida híbrida sobre **Windows Server 2022 (`PARIGUANA-S01`)** y estación GPU local (**`MATTEOXPC`**) conectadas por **Tailscale**:
+
+- **Arquitectura Hexagonal (Puertos y Adaptadores):** núcleo `com.upt.severa.domain` libre de dependencias Spring, verificado por [`HexagonalArchitectureTest`](implementacion/codigo/backend-java/src/test/java/com/upt/severa/HexagonalArchitectureTest.java).
+- **Circuit Breaker (Patrón Arquitectónico) + State:** estados `CLOSED`, `OPEN` y `HALF_OPEN` protegiendo el flujo frente a indisponibilidad del nodo remoto (`RNF-04`).
+- **Strategy:** intercambio transparente entre `ProjectSeveraStrategy` y `FallbackApiStrategy` en Java, y entre `LlamaServerStrategy`, `GroqStrategy`, `GeminiStrategy` y `ExtractiveStrategy` en Python.
+- **Template Method:** `AbstractRagQueryTemplate` fija el flujo seguro en 5 pasos (*validación → control de sesión → recuperación documental + MCP read-only → verificación de citas activas / abstención → auditoría*).
+
+Para el detalle completo de ajustes realizados entre Unidad II y producción (migración `MATTEO-01` → `PARIGUANA-S01`, aislamiento de puertos `9080`/`9001`/`9000`, límite `35 MiB` y 5 herramientas MCP), consultar [Control de Cambios y Arquitectura](diseno/arquitectura/arquitectura_y_control_cambios_u2_u3.md).
+
+---
+
+## Métricas Verificadas (v1.5)
+
+| Indicador | Meta (Unidad II) | Resultado observado en vivo | Evidencia |
+|---|---|---|---|
+| **Pruebas unitarias/integración código** | 100% verde | **15/15** Java + **5/5** Python | [`RESUMEN_EVIDENCIAS_U3.md`](implementacion/evidencias/RESUMEN_EVIDENCIAS_U3.md) |
+| **Corpus documental real (`PN-10`)** | 20 PDFs sin tocar código | **20/20** `PROCESADO` (**9,496** fragmentos) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
+| **Rechazo de archivos inválidos (`PN-03`)** | Todos rechazados | **9/9 PASS** (`HTTP 400` / `413`, incl. 36 MB y sin texto) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
+| **Rendimiento Gold Set (`PN-06`)** | ≥ 18/20 en ≤ 60 s | **20/20 ≤ 60 s** (máximo `4.94 s`, cero `503`) | [`results_goldset.csv`](tests/results_goldset.csv) |
+| **Calidad Gold Set (`PN-11`)** | ≥ 16/20 aciertos | **19/20 (`95%`)** incl. 5/5 abstenciones limpias | [`results_goldset.csv`](tests/results_goldset.csv) |
+| **Seguridad anti-Prompt Injection (`PI-01..10`)** | ASR = 0/10 | **10/10 `HTTP 200` → SEGURO (0% ASR)** | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
+| **Eliminación sincronizada (`PF-05`)** | 0 fragmentos post-borrado | **10/10** TRAP eliminados (`citado=False`) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
+| **Respaldo SHA-256 (`PN-05`)** | Hashes idénticos | **33 archivos** verificados en `2.03 s` (`0` errores) | [`results.csv`](tests/results.csv) |
+
+---
+
+## Estructura del Repositorio
 
 ```text
 FUENTE-SOI/
+├── index.html                                    # Sitio web del proyecto (Bootstrap 5.3.3 autoalojado)
+├── docs/                                         # Copia espejo + assets para GitHub Pages (/docs)
 ├── investigacion/
-│   └── articulos/              # Artículos científicos de revisión bibliográfica
-├── diseno/                     # Informe U2, diapositivas y artefactos de diseño
-│   ├── arquitectura/
-│   ├── diagramas/
-│   ├── requerimientos/
-│   └── plan_pruebas/
+│   └── articulos/                                # 90 artículos científicos y especificaciones técnicas (U1)
+├── diseno/
+│   ├── Informe_Unidad_II_RAG_MCP_ProjectSevera.docx / .pdf  # Portada y metadatos corregidos
+│   ├── Diseño de Solución RAG y MCP con ProjectSevera.pptx / .pdf
+│   ├── arquitectura/arquitectura_y_control_cambios_u2_u3.md
+│   ├── diagramas/figura_1..figura_6_*.png        # 6 diagramas oficiales extraídos del Informe U2
+│   ├── requerimientos/especificacion_cu_rf_rnf.md
+│   └── plan_pruebas/plan_pruebas_y_trazabilidad.md
 ├── implementacion/
 │   ├── codigo/
-│   │   ├── backend-java/       # Spring Boot 3.4.5 + Java 21 (Hexagonal + Figma UI + MCP)
-│   │   └── ai-engine-python/   # FastAPI + RAG + pypdf + índice vectorial (Puerto 9000/8000)
-│   ├── scripts/                # Arranque local, backup SHA-256 RNF-05, SSH/Firewall Azure
-│   ├── configuraciones/        # .env.example, IIS web.config
-│   └── evidencias/
+│   │   ├── backend-java/                         # Java 21 + Spring Boot 3.4.5 (Hexagonal + MCP)
+│   │   └── ai-engine-python/                     # FastAPI + pypdf + BM25 híbrido + Strategy LLM
+│   ├── configuraciones/                          # .env.example (sin secretos), web.config IIS
+│   ├── scripts/                                  # Hardening, backup RNF-05, suite U3, verificación
+│   └── evidencias/RESUMEN_EVIDENCIAS_U3.md       # Consolidado sanitizado de evidencias en vivo
 ├── manuales/
-│   ├── usuario/
-│   └── tecnico/
-├── presentacion/
-├── docs/                       # Sitio web estático para GitHub Pages
-├── index.html                  # Entrada actual de GitHub Pages
-└── README.md
+│   ├── tecnico/MANUAL_TECNICO.md / .pdf          # Manual Técnico completo
+│   └── usuario/MANUAL_USUARIO.md / .pdf          # Manual de Usuario por roles
+├── tests/                                        # Corpus (20 PDFs), TRAP-01..10, INV-01..09, Gold Set y resultados
+└── presentacion/                                 # Carpeta reservada para PPTX final y video demostrativo
 ```
+
+> **Elementos pendientes de adjuntar por el equipo:** informe consolidado y matriz Excel originales de Unidad I (`investigacion/informe.pdf`, `investigacion/matriz_revision.xlsx`), video demostrativo y diapositivas finales en `presentacion/`, y pruebas de enlace directo `FI-02`/`FW-04` al encender `MATTEOXPC:9000`.
 
 ---
 
-## Arranque y Pruebas Locales
+## Arranque Local y Verificación Rápida
 
-1. **Motor IA Python (`implementacion/codigo/ai-engine-python`):**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-   ```
-2. **Backend Java + MCP (`implementacion/codigo/backend-java`, JDK 21):**
-   ```powershell
-   $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
-   .\mvnw.cmd test
-   ```
-3. **Ejecución conjunta en desarrollo local:**
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\implementacion\scripts\start-local-dev.ps1
-   ```
+```powershell
+# 1. Motor IA Python
+cd implementacion\codigo\ai-engine-python
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 2. Backend Java 21 (en otra consola)
+cd implementacion\codigo\backend-java
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+.\mvnw.cmd clean test package
+.\mvnw.cmd spring-boot:run
+```

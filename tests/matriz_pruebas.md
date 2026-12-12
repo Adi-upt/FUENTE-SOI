@@ -1,7 +1,9 @@
 # Matriz ejecutable de pruebas — PF-01..08, PN-01..11 y evaluación 11.3
 
-Proyecto: Chatbot RAG + MCP con ProjectSevera · Sistemas Operativos I · UPT 2026-II
-Responsable de la matriz: Compañero 2 · Revisor: Matteo · Ejecución sobre el sistema terminado (backend/despliegue: Emerson)
+Proyecto: Chatbot RAG + MCP con ProjectSevera · Sistemas Operativos I · UPT 2026-II  
+Responsable de la matriz: Equipo de Sistemas Operativos I (Validación y Aseguramiento de Calidad) · Revisión y ejecución sobre producción: Equipo SOI
+
+> **Alineación con entorno de producción U3:** En producción se utiliza `https://asistente-upt.sytes.net` sobre la VM Azure `PARIGUANA-S01` (puertos internos aislados `9080` Java y `9001` respaldo Python; nodo GPU `MATTEOXPC` dedicado en `9000`; límite de carga `35 MB` y `5` herramientas MCP read-only). Los identificadores `PF/PN/PI/FI/FW` y criterios de aceptación se mantienen intactos respecto al Informe de Unidad II. Note que en Windows PowerShell 5.1 se utiliza `try { ... } catch [System.Net.WebException] { ... }` en lugar de `-SkipHttpErrorCheck` (exclusivo de PowerShell 7).
 
 > **Fuente:** las pruebas, requisitos y criterios de aceptación son los del **Informe de Unidad II** (Tabla 15, Tabla 16 y sección 11.3). Esta matriz añade solo el procedimiento concreto, los archivos de prueba y la evidencia esperada.
 >
