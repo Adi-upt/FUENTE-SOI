@@ -74,4 +74,14 @@ class DocumentValidationTest {
         Document deleted = manageDocumentUseCase.deleteDocument(doc.getDocumentId(), "admin");
         assertEquals(DocumentStatus.ELIMINADO, deleted.getStatus());
     }
+
+    @Test
+    void propagatesInvalidDocumentExceptionWhenAiRejectsScannedPdf() {
+        when(aiProcessingPort.indexDocument(any(), any()))
+                .thenThrow(new InvalidDocumentException("El PDF no contiene texto extraíble."));
+        byte[] validHeaderPdf = "%PDF-1.4\n1 0 obj<< /Type /Catalog /ImageOnly true >>endobj\n%%EOF".getBytes(StandardCharsets.US_ASCII);
+
+        assertThrows(InvalidDocumentException.class, () ->
+                manageDocumentUseCase.uploadAndIndex("escaneado.pdf", "Escaneado", validHeaderPdf, "admin"));
+    }
 }

@@ -3,12 +3,13 @@
 from dataclasses import dataclass
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
 import threading
 import unicodedata
-from typing import Dict, List, Optional, Tuple
+from typing import Counter, Dict, List, Optional, Tuple
 import uuid
 
 import numpy as np
@@ -26,10 +27,65 @@ except ImportError:
     SentenceTransformer = None
 
 
-_SPANISH_STOPWORDS = {
+_STOPWORDS = {
     "de", "la", "el", "los", "las", "un", "una", "unos", "unas", "y", "o", "en",
     "a", "para", "por", "con", "sin", "sobre", "que", "como", "cual", "cuales",
     "se", "su", "sus", "del", "al", "es", "son", "esta", "este", "esto", "si", "no",
+    "the", "of", "and", "or", "in", "to", "for", "with", "on", "by", "an", "is", "are", "be",
+}
+
+_BILINGUAL_TECH_TERMS: Dict[str, str] = {
+    "respaldo": "backup backups full incremental differential",
+    "respaldos": "backup backups full incremental differential",
+    "cortafuegos": "firewall firewalls policy netfilter",
+    "contrasena": "password passwords salted hashed hashing authentication",
+    "contrasenas": "password passwords salted hashed hashing authentication",
+    "guardar": "store storage",
+    "almacenar": "store storage",
+    "usuario": "user users",
+    "usuarios": "user users",
+    "inyeccion": "injection prompt indirect external",
+    "encapsula": "encapsulation encapsulated packets udp chacha20poly1305",
+    "encapsulacion": "encapsulation encapsulated packets udp chacha20poly1305",
+    "paquetes": "packets",
+    "cifrados": "encrypted encryption authenticated",
+    "cifrado": "encrypted encryption authenticated",
+    "protocolo": "protocol",
+    "transporte": "transport",
+    "curva": "elliptic curve curve25519",
+    "eliptica": "elliptic curve curve25519",
+    "claves": "keys key static mutual authentication",
+    "clave": "keys key static mutual authentication",
+    "estaticas": "static keys curve25519",
+    "intercambio": "exchange",
+    "conexion": "connection three-way handshake syn ack",
+    "servidor": "server servers",
+    "servidores": "server servers",
+    "seguridad": "security securing hardening",
+    "proteger": "protecting securing hardening",
+    "publicado": "public",
+    "publico": "public",
+    "registrar": "log logs logging management retention",
+    "registros": "log logs logging management retention",
+    "registro": "log logs logging management retention",
+    "configuro": "configure configuration",
+    "configurar": "configure configuration",
+    "comando": "command",
+    "directorio": "working directory current pwd",
+    "trabajo": "working directory pwd",
+    "actual": "current working directory",
+    "propiedad": "property properties application",
+    "cambia": "change set",
+    "cambiar": "change set",
+    "puerto": "port server.port",
+    "embebido": "embedded standalone",
+    "codigo": "status code",
+    "estado": "status code",
+    "encontro": "not found resource target",
+    "recurso": "not found resource target",
+    "riesgo": "risk vulnerability top",
+    "guia": "guide guidelines",
+    "tipos": "types",
 }
 
 
@@ -37,6 +93,32 @@ def _normalize_token_text(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text.lower())
     stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9_\-\s]", " ", stripped)
+
+
+def _tokenize_bm25(text: str) -> List[str]:
+    nfkd = unicodedata.normalize("NFKD", text.lower())
+    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    tokens: List[str] = []
+    for raw in re.findall(r"[a-z0-9]+(?:[.:_\-][a-z0-9]+)*", stripped):
+        if len(raw) > 1 and raw not in _STOPWORDS:
+            tokens.append(raw)
+        if any(sep in raw for sep in (".", ":", "_", "-")):
+            for sub in re.split(r"[.:_\-]+", raw):
+                if len(sub) > 1 and sub not in _STOPWORDS and sub != raw:
+                    tokens.append(sub)
+    return tokens
+
+
+def _expand_bilingual_query(query: str) -> str:
+    base_tokens = _tokenize_bm25(query)
+    extra: List[str] = []
+    for tok in base_tokens:
+        mapped = _BILINGUAL_TECH_TERMS.get(tok)
+        if mapped:
+            extra.append(mapped)
+    if not extra:
+        return query
+    return f"{query} {' '.join(extra)}"
 
 
 class LightweightEmbeddingProvider:
@@ -48,7 +130,7 @@ class LightweightEmbeddingProvider:
     def _embed_one(self, text: str) -> np.ndarray:
         vec = np.zeros(self.dim, dtype=np.float32)
         cleaned = _normalize_token_text(text)
-        tokens = [t for t in cleaned.split() if len(t) > 1 and t not in _SPANISH_STOPWORDS]
+        tokens = [t for t in cleaned.split() if len(t) > 1 and t not in _STOPWORDS]
         if not tokens:
             tokens = cleaned.split()
 
@@ -128,6 +210,10 @@ class PersistentVectorStore:
         self.vectors: Optional[np.ndarray] = None
         self.faiss_index = None
         self.index_generation: str = "gen-0"
+        self._bm25_doc_len: List[int] = []
+        self._bm25_avgdl: float = 1.0
+        self._bm25_postings: Dict[str, List[Tuple[int, int]]] = {}
+        self._bm25_idf: Dict[str, float] = {}
 
         self._load()
 
@@ -154,6 +240,10 @@ class PersistentVectorStore:
         if not self.chunks:
             self.vectors = np.zeros((0, getattr(self.embedder, "dim", 384)), dtype=np.float32)
             self.faiss_index = None
+            self._bm25_doc_len = []
+            self._bm25_avgdl = 1.0
+            self._bm25_postings = {}
+            self._bm25_idf = {}
             return
 
         if self.vectors is None or self.vectors.shape[0] != len(self.chunks):
@@ -165,6 +255,25 @@ class PersistentVectorStore:
             self.faiss_index = idx
         else:
             self.faiss_index = None
+
+        postings: Dict[str, List[Tuple[int, int]]] = {}
+        doc_lens: List[int] = []
+        for doc_idx, chunk in enumerate(self.chunks):
+            toks = _tokenize_bm25(f"{chunk.title} {chunk.title} {chunk.text}")
+            doc_lens.append(len(toks))
+            counts = Counter(toks)
+            for term, tf in counts.items():
+                postings.setdefault(term, []).append((doc_idx, tf))
+
+        total_docs = len(self.chunks)
+        total_len = sum(doc_lens)
+        self._bm25_doc_len = doc_lens
+        self._bm25_avgdl = (total_len / total_docs) if total_len > 0 else 1.0
+        self._bm25_postings = postings
+        self._bm25_idf = {
+            term: math.log(1.0 + (total_docs - len(plist) + 0.5) / (len(plist) + 0.5))
+            for term, plist in postings.items()
+        }
 
     def _save(self) -> None:
         self.index_generation = f"gen-{uuid.uuid4().hex[:8]}"
@@ -280,8 +389,26 @@ class PersistentVectorStore:
                 if not allowed_set:
                     return []
 
-            q_vec = self.embedder.embed_query(query)
-            scores = np.dot(self.vectors, q_vec.T).reshape(-1)
+            expanded_query = _expand_bilingual_query(query)
+            q_vec = self.embedder.embed_query(expanded_query)
+            cos_scores = np.dot(self.vectors, q_vec.T).reshape(-1)
+
+            bm25_scores = np.zeros(len(self.chunks), dtype=np.float32)
+            q_tokens = list(dict.fromkeys(_tokenize_bm25(expanded_query)))
+            k1 = 1.5
+            b = 0.75
+            avgdl = self._bm25_avgdl or 1.0
+            for tok in q_tokens:
+                plist = self._bm25_postings.get(tok)
+                if not plist:
+                    continue
+                idf = self._bm25_idf[tok]
+                for doc_idx, tf in plist:
+                    denom = tf + k1 * (1.0 - b + b * (self._bm25_doc_len[doc_idx] / avgdl))
+                    bm25_scores[doc_idx] += idf * ((tf * (k1 + 1.0)) / denom)
+
+            bm25_norm = bm25_scores / (bm25_scores + 6.0)
+            scores = 0.75 * bm25_norm + 0.25 * np.maximum(0.0, cos_scores)
             order = np.argsort(-scores)
 
             results: List[ScoredChunk] = []

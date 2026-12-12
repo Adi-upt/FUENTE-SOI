@@ -170,6 +170,45 @@ class TestProjectSeveraEngine(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 400)
 
+    def test_05_bilingual_bm25_and_openai_citation_parsing(self) -> None:
+        from app.llm_client import postprocess_llm_output
+        from app.pdf_processor import DocumentChunk
+        from app.vector_store import ScoredChunk
+
+        pdf_en = build_minimal_pdf(
+            "Server Backup Types: three primary types of backups exist: full, incremental, and differential."
+        )
+        sha = hashlib.sha256(pdf_en).hexdigest()
+        idx_resp = self.client.post(
+            "/api/v1/documents/index",
+            files={"file": ("nist_backup.pdf", pdf_en, "application/pdf")},
+            data={"documentId": "doc-backup", "version": "1", "title": "DOC-02 Server Security", "sha256": sha},
+            headers=self.headers,
+        )
+        self.assertEqual(idx_resp.status_code, 200)
+
+        q_resp = self.client.post(
+            "/api/v1/query",
+            json={
+                "question": "¿Qué tipos de respaldo de servidor recomienda la guía?",
+                "activeDocuments": [{"documentId": "doc-backup", "version": 1}],
+                "topK": 3,
+            },
+            headers=self.headers,
+        )
+        self.assertEqual(q_resp.status_code, 200)
+        q_data = q_resp.json()
+        self.assertFalse(q_data["insufficientEvidence"])
+        self.assertEqual(q_data["citations"][0]["documentId"], "doc-backup")
+
+        fake_evidence = [
+            ScoredChunk(chunk=DocumentChunk("c1", "d1", 1, "T1", 1, "uno"), score=0.5),
+            ScoredChunk(chunk=DocumentChunk("c2", "d2", 1, "T2", 2, "dos"), score=0.4),
+        ]
+        outcome = postprocess_llm_output("El código es LLM01:2025【2†L1-L3】.", fake_evidence, "openai/gpt-oss-120b")
+        self.assertFalse(outcome.insufficient_evidence)
+        self.assertEqual(outcome.citation_ids, ["c2"])
+
 
 if __name__ == "__main__":
     unittest.main()

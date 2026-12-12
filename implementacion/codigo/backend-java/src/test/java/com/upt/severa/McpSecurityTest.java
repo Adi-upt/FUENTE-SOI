@@ -3,6 +3,7 @@ package com.upt.severa;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.upt.severa.application.port.out.AiProcessingPort;
 import com.upt.severa.domain.model.AiHealthStatus;
+import com.upt.severa.domain.model.QueryResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -118,5 +125,22 @@ class McpSecurityTest {
                         ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.structuredContent.tramites.length()").value(1));
+    }
+
+    @Test
+    void genericScheduleQuestionDoesNotTriggerStudentScheduleMcpTool() throws Exception {
+        when(aiProcessingPort.query(anyString(), anyList(), anyInt(), isNull()))
+                .thenReturn(new QueryResult("No se encontró evidencia.", true, List.of(), null, "none", 0, 0, "gen-0"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "¿Cuál es el horario de atención de la Universidad Privada de Tacna?",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(true))
+                .andExpect(jsonPath("$.modelUsed").value("none"))
+                .andExpect(jsonPath("$.mcpData").doesNotExist());
     }
 }

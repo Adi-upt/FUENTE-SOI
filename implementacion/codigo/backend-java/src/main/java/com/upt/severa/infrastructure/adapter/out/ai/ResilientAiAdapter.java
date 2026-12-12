@@ -3,6 +3,7 @@ package com.upt.severa.infrastructure.adapter.out.ai;
 import com.upt.severa.application.port.out.AiProcessingPort;
 import com.upt.severa.application.port.out.AuditLogPort;
 import com.upt.severa.domain.exception.AiEngineUnavailableException;
+import com.upt.severa.domain.exception.InvalidDocumentException;
 import com.upt.severa.domain.model.AiHealthStatus;
 import com.upt.severa.domain.model.Document;
 import com.upt.severa.domain.model.McpToolResult;
@@ -86,6 +87,8 @@ public class ResilientAiAdapter implements AiProcessingPort {
         RuntimeException fallbackError = null;
         try {
             fallbackChunks = fallbackStrategy.indexDocument(document, pdfBytes);
+        } catch (InvalidDocumentException ex) {
+            throw ex;
         } catch (RuntimeException ex) {
             fallbackError = ex;
         }
@@ -95,6 +98,8 @@ public class ResilientAiAdapter implements AiProcessingPort {
                 int primaryChunks = primaryStrategy.indexDocument(document, pdfBytes);
                 circuitBreaker.recordSuccess();
                 return primaryChunks;
+            } catch (InvalidDocumentException ex) {
+                throw ex;
             } catch (RuntimeException ex) {
                 circuitBreaker.recordFailure();
                 auditLogPort.record("CIRCUIT_BREAKER", "system", circuitBreaker.getStateName(),

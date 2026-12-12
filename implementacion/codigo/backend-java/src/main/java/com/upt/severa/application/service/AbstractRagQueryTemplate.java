@@ -103,7 +103,15 @@ public abstract class AbstractRagQueryTemplate {
     protected abstract void recordAudit(String actor, String outcome, String detail);
 
     protected static boolean asksAboutSchedule(String q) {
-        return q.contains("horario") || q.contains("clases") || q.contains("aula") || q.contains("curso tengo");
+        return q.contains("mi horario")
+                || q.contains("horario de clases")
+                || q.contains("mis clases")
+                || q.contains("clases tengo")
+                || q.contains("clases de hoy")
+                || q.contains("clases de mañana")
+                || q.contains("clases de manana")
+                || q.contains("mi aula")
+                || q.contains("curso tengo");
     }
 
     protected static boolean asksAboutTramites(String q) {

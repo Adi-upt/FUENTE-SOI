@@ -2,6 +2,7 @@ package com.upt.severa.infrastructure.adapter.out.ai;
 
 import com.upt.severa.application.port.out.AiProcessingPort;
 import com.upt.severa.domain.exception.AiEngineUnavailableException;
+import com.upt.severa.domain.exception.InvalidDocumentException;
 import com.upt.severa.domain.model.AiHealthStatus;
 import com.upt.severa.domain.model.Citation;
 import com.upt.severa.domain.model.Document;
@@ -13,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
@@ -104,8 +106,14 @@ public class PythonAiAdapter implements AiProcessingPort {
                 throw new AiEngineUnavailableException("Respuesta vacía al indexar documento en ProjectSevera.");
             }
             return toInt(resp.get("chunkCount"));
-        } catch (AiEngineUnavailableException ex) {
+        } catch (InvalidDocumentException | AiEngineUnavailableException ex) {
             throw ex;
+        } catch (HttpClientErrorException ex) {
+            if (ex.getStatusCode().value() == 400) {
+                throw new InvalidDocumentException(
+                        "El PDF no pudo procesarse (sin texto extraíble o estructura inválida): " + ex.getResponseBodyAsString());
+            }
+            throw new AiEngineUnavailableException("Error HTTP del motor ProjectSevera al indexar el PDF: " + ex.getMessage(), ex);
         } catch (Exception ex) {
             throw new AiEngineUnavailableException("No se pudo indexar el PDF en ProjectSevera: " + ex.getMessage(), ex);
         }
