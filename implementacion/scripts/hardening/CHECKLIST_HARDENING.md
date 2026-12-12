@@ -28,13 +28,13 @@ Reglas según el **Informe de Unidad II, Tabla 8**:
 | FW-01 | Internet → IIS Azure TCP 443 | Permitir | NSG + Windows Firewall `PARIGUANA-S01` (`https://asistente-upt.sytes.net` HTTP 200) | [x] |
 | FW-02 | Internet → Spring Boot 9080 / 8080 / MCP | No publicar / denegar | Verificado externo con `Test-NetConnection 9080 -> False` | [x] |
 | FW-03 | Internet → FastAPI PC TCP 9000 / VM 9001 | No publicar / denegar | Ligado a Tailscale / `127.0.0.1` (escaneo externo formal pendiente) | [ ] |
-| FW-04 | Tailscale Azure → API PC TCP 9000 | Permitir solo equipo autorizado | Regla `SeveraSOI-RAG-9000-AzureOnly` en `MATTEOXPC` (pendiente levantar nodo) | [ ] |
+| FW-04 | Tailscale Azure → API PC TCP 9000 | Permitir solo equipo autorizado | Regla `SeveraSOI-RAG-9000-AzureOnly` en `MATTEOXPC:9000` verificada en vivo desde `PARIGUANA-S01` (`HTTP 200`, 20 PDFs / 9,496 chunks) | [x] |
 | FW-05 | Administrador autorizado → RDP Azure 3389 | Restringir por VPN o IP autorizada | Pendiente auditoría para no bloquear acceso RDP del propietario | [ ] |
 | FW-06 | Cualquier otro origen → servicios internos | Denegar entrada por defecto | Pendiente auditoría completa de puertos externos | [ ] |
 
 ## 3. Servicios persistentes
 - [x] Tareas programadas aisladas de ejecución continua: `SeveraSOI-Backend` (`127.0.0.1:9080`) y `SeveraSOI-AiFallback` (`127.0.0.1:9001`) con logs en `C:\SeveraSOI\logs\`.
-- [ ] Nodo `ProjectSevera-IA` (`C:\SeveraSOI-Node`) levantado en `MATTEOXPC:9000`.
+- [x] Nodo `ProjectSevera-IA` (`C:\SeveraSOI-Node`) levantado en `MATTEOXPC:9000` (`Qwen2.5-14B-Instruct`, 20 PDFs / 9,496 fragmentos, Circuit Breaker `CLOSED`).
 - [x] `W3SVC` y `Tailscale` activos.
 - [x] Secretos aislados en `.env` con permisos restringidos (`SYSTEM` + `Administrators`), excluidos de Git.
 
@@ -45,5 +45,5 @@ Reglas según el **Informe de Unidad II, Tabla 8**:
 
 ## 5. Evidencia final
 - [x] `verify-production.ps1` ejecutado (100% OK) y `RESUMEN_EVIDENCIAS_U3.md` sanitizado creado en `implementacion/evidencias/`.
-- [ ] Evidencias completas de `MATTEOXPC:9000` (`FW-04` y `FI-02`) al conectarse el compañero.
+- [x] Evidencias de enlace directo `MATTEOXPC:9000` (`FW-04`) verificadas en producción (`FI-02` `tailscale down/up` programada para prueba final de desconexión).
 - [x] Sanitización garantizada: sin IPs privadas/cookies ni claves API en GitHub.
