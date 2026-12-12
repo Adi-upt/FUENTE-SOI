@@ -1,0 +1,21 @@
+ID,archivo,titulo,version,editor,tema,url_descarga
+DOC-01,DOC-01_introducing-windows-server-2016.pdf,Introducing Windows Server 2016,2016 (Microsoft Press ISBN 9780735697744),Microsoft Press,Windows Server,https://aka.ms/WinServ16/StndPDF
+DOC-02,DOC-02_nist-sp-800-123.pdf,Guide to General Server Security (NIST SP 800-123),Julio 2008,NIST,Hardening de servidores / respaldos,https://doi.org/10.6028/NIST.SP.800-123
+DOC-03,DOC-03_nist-sp-800-44v2.pdf,Guidelines on Securing Public Web Servers (NIST SP 800-44 Ver. 2),Septiembre 2007,NIST,Servidores web (IIS/Apache),https://doi.org/10.6028/NIST.SP.800-44ver2
+DOC-04,DOC-04_nist-sp-800-41r1.pdf,Guidelines on Firewalls and Firewall Policy (NIST SP 800-41 Rev. 1),Septiembre 2009,NIST,Firewall,https://doi.org/10.6028/NIST.SP.800-41r1
+DOC-05,DOC-05_nist-sp-800-34r1.pdf,Contingency Planning Guide for Federal Information Systems (NIST SP 800-34 Rev. 1),Mayo 2010,NIST,Respaldo y recuperacion,https://doi.org/10.6028/NIST.SP.800-34r1
+DOC-06,DOC-06_nist-sp-800-92.pdf,Guide to Computer Security Log Management (NIST SP 800-92),Septiembre 2006,NIST,Logs y monitoreo,https://doi.org/10.6028/NIST.SP.800-92
+DOC-07,DOC-07_nist-sp-800-115.pdf,Technical Guide to Information Security Testing and Assessment (NIST SP 800-115),Septiembre 2008,NIST,Pruebas de seguridad,https://doi.org/10.6028/NIST.SP.800-115
+DOC-08,DOC-08_nist-sp-800-63b-4.pdf,Digital Identity Guidelines: Authentication and Authenticator Management (NIST SP 800-63B-4),Julio 2025,NIST,Autenticacion y contrasenas (BCrypt),https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b-4.pdf
+DOC-09,DOC-09_owasp-top10-llm-2025.pdf,OWASP Top 10 for LLM Applications 2025,v2.0 (Nov 2024),OWASP GenAI Security Project,Seguridad LLM / prompt injection,https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/
+DOC-10,DOC-10_ibm-tcpip-tutorial-gg243376.pdf,TCP/IP Tutorial and Technical Overview (GG24-3376-07),8va edicion (Dic 2006),IBM Redbooks,Redes TCP/IP,https://redbooks.ibm.com/redbooks/pdfs/gg243376.pdf
+DOC-11,DOC-11_rfc9293-tcp.pdf,RFC 9293 Transmission Control Protocol (TCP),Agosto 2022,IETF,Redes TCP/IP,https://www.rfc-editor.org/rfc/rfc9293.pdf
+DOC-12,DOC-12_rfc9110-http.pdf,RFC 9110 HTTP Semantics,Junio 2022,IETF,HTTP / servidores web,https://www.rfc-editor.org/rfc/rfc9110.pdf
+DOC-13,DOC-13_rfc9846-tls13.pdf,RFC 9846 The Transport Layer Security (TLS) Protocol Version 1.3 (reemplaza a RFC 8446),Julio 2026,IETF,HTTPS / TLS,https://www.rfc-editor.org/info/rfc9846
+DOC-14,DOC-14_wireguard-whitepaper.pdf,WireGuard: Next Generation Kernel Network Tunnel,Draft rev. e2da747 (Jun 2020),Jason A. Donenfeld,VPN (base de Tailscale),https://www.wireguard.com/papers/wireguard.pdf
+DOC-15,DOC-15_the-linux-command-line.pdf,The Linux Command Line,Seventh Internet Edition (25.12),William Shotts (CC BY-NC-ND 3.0),Linux,https://sourceforge.net/projects/linuxcommand/files/TLCL/25.12/TLCL-25.12A.pdf/download
+DOC-16,DOC-16_bash-beginners-guide.pdf,Bash Guide for Beginners,Version 1.11,Machtelt Garrels / TLDP,Linux / scripting,https://tldp.org/LDP/Bash-Beginners-Guide/Bash-Beginners-Guide.pdf
+DOC-17,DOC-17_debian-handbook-es.pdf,El libro del administrador de Debian (es-ES),Edicion Jessie,Hertzog y Mas (Freexian),Administracion Linux (en espanol),https://debian-handbook.info/download/es-ES/jessie/debian-handbook.pdf
+DOC-18,DOC-18_spring-boot-reference.pdf,Spring Boot Reference Documentation,2.7.0,VMware / Spring,Spring Boot (backend),https://docs.spring.io/spring-boot/docs/2.7.0/reference/pdf/spring-boot-reference.pdf
+DOC-19,DOC-19_python-tutorial.pdf,The Python Tutorial,Python 3.13 (tutorial.pdf dentro del ZIP PDF A4),Python Software Foundation,Python (motor IA/FastAPI),https://docs.python.org/3.13/archives/python-3.13-docs-pdf-a4.zip
+DOC-20,DOC-20_nist-ai-100-2e2025.pdf,Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations (NIST AI 100-2 E2025),Marzo 2025,NIST,Ataques a IA / prompt injection,https://doi.org/10.6028/NIST.AI.100-2e2025

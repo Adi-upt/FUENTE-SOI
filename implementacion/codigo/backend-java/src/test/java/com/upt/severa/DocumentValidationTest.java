@@ -40,15 +40,21 @@ class DocumentValidationTest {
     private AiProcessingPort aiProcessingPort;
 
     @Test
-    void rnf03_rejectsEmptyFakeExtensionAndOversizedDocuments() {
+    void rnf03_rejectsEmptyFakeExtensionOversizedTruncatedAndJavascriptDocuments() {
         assertThrows(InvalidDocumentException.class, () ->
                 manageDocumentUseCase.uploadAndIndex("vacio.pdf", "Vacío", new byte[0], "admin"));
 
         assertThrows(InvalidDocumentException.class, () ->
-                manageDocumentUseCase.uploadAndIndex("texto.txt", "Texto", "%PDF-1.4".getBytes(StandardCharsets.US_ASCII), "admin"));
+                manageDocumentUseCase.uploadAndIndex("texto.txt", "Texto", "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII), "admin"));
 
         assertThrows(InvalidDocumentException.class, () ->
                 manageDocumentUseCase.uploadAndIndex("falso.pdf", "Falso", "NO_ES_PDF".getBytes(StandardCharsets.US_ASCII), "admin"));
+
+        assertThrows(InvalidDocumentException.class, () ->
+                manageDocumentUseCase.uploadAndIndex("truncado.pdf", "Truncado", "%PDF-1.4\n1 0 obj<<>>".getBytes(StandardCharsets.US_ASCII), "admin"));
+
+        assertThrows(InvalidDocumentException.class, () ->
+                manageDocumentUseCase.uploadAndIndex("js.pdf", "JS", "%PDF-1.4\n/Type /Action /S /JavaScript\n%%EOF".getBytes(StandardCharsets.US_ASCII), "admin"));
 
         byte[] oversized = new byte[2048];
         System.arraycopy("%PDF-1.4".getBytes(StandardCharsets.US_ASCII), 0, oversized, 0, 8);

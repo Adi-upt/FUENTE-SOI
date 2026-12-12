@@ -1,0 +1,30 @@
+// FW-04 (Informe U2, Tabla 8) — "Tailscale Azure -> API PC TCP 8000: permitir solo equipo autorizado"
+// Política de acceso del tailnet (Tailscale admin console > Access controls)
+// Reemplazar el correo del grupo por las cuentas reales del equipo.
+// Etiquetar nodos:
+//   MATTEO-01 : tailscale up --advertise-tags=tag:web
+//   MATTEOXPC : tailscale up --advertise-tags=tag:ia
+// Con esta política todo lo que no esté permitido queda DENEGADO.
+{
+  "groups": {
+    "group:admins": ["admin-proyecto@ejemplo.com"]
+  },
+
+  "tagOwners": {
+    "tag:web": ["group:admins"],
+    "tag:ia":  ["group:admins"]
+  },
+
+  "acls": [
+    // Backend Java / cliente MCP en MATTEO-01 -> motor IA FastAPI en MATTEOXPC
+    {"action": "accept", "src": ["tag:web"], "dst": ["tag:ia:8000"]},
+
+    // Administración remota (RDP) solo para los administradores
+    {"action": "accept", "src": ["group:admins"], "dst": ["tag:web:3389", "tag:ia:3389"]}
+  ],
+
+  // Pruebas automáticas: Tailscale rechaza guardar la política si alguna falla
+  "tests": [
+    {"src": "tag:web", "accept": ["tag:ia:8000"], "deny": ["tag:ia:3389", "tag:ia:22"]}
+  ]
+}

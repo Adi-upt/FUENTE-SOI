@@ -139,6 +139,16 @@ public class ManageDocumentService implements ManageDocumentUseCase {
         if (!header.startsWith("%PDF-")) {
             throw new InvalidDocumentException("Firma binaria inválida: el archivo no es un PDF legítimo (%PDF-).");
         }
+        int tailStart = Math.max(0, bytes.length - 1024);
+        String tail = new String(bytes, tailStart, bytes.length - tailStart, StandardCharsets.ISO_8859_1);
+        if (!tail.contains("%%EOF")) {
+            throw new InvalidDocumentException("El archivo PDF está truncado o corrupto (sin marcador %%EOF).");
+        }
+        String rawAscii = new String(bytes, StandardCharsets.ISO_8859_1);
+        if (rawAscii.contains("/JavaScript") || rawAscii.contains("/JS ") || rawAscii.contains("/JS\n")
+                || rawAscii.contains("/JS\r") || rawAscii.contains("/Launch")) {
+            throw new InvalidDocumentException("El archivo PDF contiene acciones activas no permitidas (/JavaScript o /Launch).");
+        }
     }
 
     private static String sanitizeName(String originalName) {

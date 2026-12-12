@@ -164,6 +164,10 @@ public class LocalMcpServer {
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("service", service);
             data.put("status", status);
+            if ("ai-engine".equals(service) || "document-index".equals(service)) {
+                data.put("circuitState", aiHealth.circuitState());
+                data.put("activeNode", aiHealth.activeNode());
+            }
             data.put("checkedAt", Instant.now().toString());
 
             return Map.of(

@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -22,9 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Adaptador HTTP hacia el motor Python ProjectSevera (FastAPI :8000) con fail-fast <= 10 s (RNF-04).
+ * Adaptador HTTP hacia una instancia FastAPI del motor RAG (ProjectSevera o respaldo).
  */
-@Component
 public class PythonAiAdapter implements AiProcessingPort {
 
     private final RestClient healthClient;

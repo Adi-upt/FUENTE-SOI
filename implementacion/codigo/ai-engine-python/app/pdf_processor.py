@@ -61,7 +61,7 @@ def extract_and_chunk_pdf(
     expected_sha256: str = "",
     chunk_size_words: int = 220,
     chunk_overlap_words: int = 40,
-    max_pages: int = 200,
+    max_pages: int = 1200,
 ) -> List[DocumentChunk]:
     """Valida el PDF, extrae texto por página y genera fragmentos con solapamiento."""
     if not file_bytes or not file_bytes.lstrip().startswith(b"%PDF-"):

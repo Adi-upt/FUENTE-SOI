@@ -4,6 +4,11 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv  # type: ignore
+except ImportError:
+    load_dotenv = None
+
 
 @dataclass
 class Settings:
@@ -24,6 +29,18 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        if load_dotenv is not None and Path(".env").exists():
+            load_dotenv(dotenv_path=Path(".env"), override=False)
+
+        llm_provider = os.getenv("LLM_PROVIDER", "extractive").strip().lower()
+        default_models = {
+            "groq": "llama-3.3-70b-versatile",
+            "gemini": "gemini-2.0-flash",
+            "llama_server": "Qwen2.5-14B-Instruct",
+            "extractive": "extractive-grounded",
+        }
+        llm_model = os.getenv("LLM_MODEL", "").strip() or default_models.get(llm_provider, "Qwen2.5-14B-Instruct")
+
         embedding_provider = os.getenv("EMBEDDING_PROVIDER", "auto").strip().lower()
         default_threshold = "0.65" if embedding_provider == "e5" else "0.20"
         return cls(
@@ -31,9 +48,9 @@ class Settings:
             port=int(os.getenv("AI_ENGINE_PORT", "8000")),
             api_key=os.getenv("AI_ENGINE_API_KEY", "").strip(),
             data_dir=Path(os.getenv("DATA_DIR", "./data")).resolve(),
-            llm_provider=os.getenv("LLM_PROVIDER", "extractive").strip().lower(),
+            llm_provider=llm_provider,
             llama_server_url=os.getenv("LLAMA_SERVER_URL", "http://127.0.0.1:5000").strip().rstrip("/"),
-            llm_model=os.getenv("LLM_MODEL", "Qwen2.5-14B-Instruct").strip(),
+            llm_model=llm_model,
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
             embedding_provider=embedding_provider,

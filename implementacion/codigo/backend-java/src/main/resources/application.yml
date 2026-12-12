@@ -8,8 +8,8 @@ spring:
     name: severa-rag-backend
   servlet:
     multipart:
-      max-file-size: 15MB
-      max-request-size: 20MB
+      max-file-size: 35MB
+      max-request-size: 40MB
 
 app:
   admin:
@@ -26,5 +26,12 @@ app:
     connect-timeout-ms: ${AI_CONNECT_TIMEOUT_MS:3000}
     health-timeout-ms: ${AI_HEALTH_TIMEOUT_MS:5000}
     query-timeout-ms: ${AI_QUERY_TIMEOUT_MS:55000}
+    fallback:
+      enabled: ${AI_FALLBACK_ENABLED:false}
+      base-url: ${AI_FALLBACK_URL:http://127.0.0.1:9001}
+      api-key: ${AI_FALLBACK_API_KEY:}
+    circuit:
+      failure-threshold: ${AI_CIRCUIT_FAILURE_THRESHOLD:2}
+      open-duration-ms: ${AI_CIRCUIT_OPEN_DURATION_MS:30000}
   documents:
-    max-size-bytes: 15728640
+    max-size-bytes: 36700160

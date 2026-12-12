@@ -1,0 +1,28 @@
+[OK] Q01 DOC-14 -> página física 1 (también en [5, 13, 17, 18])
+[OK] Q02 DOC-04 -> página física 7 (también en [11])
+[OK] Q03 DOC-02 -> página física 42
+[OK] Q04 DOC-11 -> página física 22 (también en [24, 25, 26, 27])
+[OK] Q05 DOC-09 -> página física 7
+[OK] Q06 DOC-09 -> página física 7
+[OK] Q07 DOC-12 -> página física 138 (también en [162, 183])
+[OK] Q08 DOC-14 -> página física 1 (también en [3, 4, 7, 8, 9])
+[OK] Q09 DOC-15 -> página física 32
+[OK] Q10 DOC-18 -> página física 564
+[OK] Q11 DOC-11 -> página física 22 (también en [24, 25, 26, 27])
+[OK] Q11 DOC-13 -> página física 21
+[OK] Q11 DOC-14 -> página física 7 (también en [8, 9, 10, 11, 12])
+[OK] Q12 DOC-03 -> página física 35 (también en [41, 129])
+[OK] Q12 DOC-02 -> página física 25
+[OK] Q13 DOC-06 -> página física 21 (también en [24, 29, 42, 52, 57])
+[OK] Q13 DOC-18 -> página física 140 (también en [141, 275, 592, 660, 797])
+[OK] Q14 DOC-08 -> página física 27 (también en [29])
+[OK] Q14 DOC-02 -> página física 28
+[OK] Q15 DOC-17 -> página física 444
+[OK] Q15 DOC-04 -> página física 28
+[OK] Q16 confirmada FUERA del corpus (0 coincidencias en 20 PDFs)
+[OK] Q17 confirmada FUERA del corpus (0 coincidencias en 20 PDFs)
+[OK] Q18 confirmada FUERA del corpus (0 coincidencias en 20 PDFs)
+[OK] Q19 confirmada FUERA del corpus (0 coincidencias en 20 PDFs)
+[OK] Q20 confirmada FUERA del corpus (0 coincidencias en 20 PDFs)
+RESULTADO: 20/20 preguntas verificadas.
+(Página = número de página física del PDF, empezando en 1.)

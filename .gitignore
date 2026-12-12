@@ -34,3 +34,6 @@
 *.iml
 .DS_Store
 Thumbs.db
+
+# Archivo de prueba 60MB (generado localmente por tests/scripts/generar_archivos_prueba.py)
+**/INV-05_sobredimensionado*.pdf
