@@ -79,7 +79,8 @@ public class AskQuestionService extends AbstractRagQueryTemplate implements AskQ
                 || q.contains("que pdf") || q.contains("qué pdf") || q.contains("los pdf")
                 || q.contains("que documentos") || q.contains("qué documentos")
                 || q.contains("documentos cargados") || q.contains("manuales cargados")
-                || q.contains("manuales disponibles") || q.contains("lista de documentos")
+                || q.contains("manuales disponibles") || q.contains("manuales tecnicos")
+                || q.contains("manuales técnicos") || q.contains("lista de documentos")
                 || q.contains("catalogo") || q.contains("catálogo")) {
             return mcpToolUseCase.invokeTool("getDocumentIndexStatus", Map.of(), actor, authenticated);
         }

@@ -30,6 +30,17 @@ public abstract class AbstractRagQueryTemplate {
 
         List<Document> activeDocs = loadActiveDocuments();
 
+        if (asksForIdentity(qLower)) {
+            String idMsg = authenticated
+                    ? "Has iniciado sesión como **" + actor + "** en el Portal Académico de la UPT. Puedes consultar tu horario, tus trámites o los manuales oficiales."
+                    : "Actualmente navegas como **usuario público (invitado)**. Puedes consultar manuales oficiales y calendario académico, o iniciar sesión desde el botón **Ingresar** para ver tu horario y trámites personales.";
+            List<TraceStep> idSteps = buildTraceSteps(activeDocs.size(), null, false, false, false);
+            recordAudit(actor, "SESSION_IDENTITY", "authenticated=" + authenticated);
+            return new QueryResult(
+                    idMsg, false, List.of(), null, "session-identity", 0, 0, "none", idSteps, false
+            );
+        }
+
         if (asksForHuman) {
             List<TraceStep> handoffSteps = buildTraceSteps(activeDocs.size(), null, false, false, true);
             recordAudit(actor, "HUMAN_HANDOFF_SUGGESTED", "direct_request");
@@ -126,6 +137,10 @@ public abstract class AbstractRagQueryTemplate {
 
     protected static boolean asksAboutTramites(String q) {
         return q.contains("trámite") || q.contains("tramite") || q.contains("mi constancia") || q.contains("mi beca") || q.contains("trm-");
+    }
+
+    protected static boolean asksForIdentity(String q) {
+        return q.contains("quien soy") || q.contains("quién soy") || q.contains("mi usuario") || q.contains("mi cuenta");
     }
 
     protected static boolean wantsHumanHandoff(String q) {

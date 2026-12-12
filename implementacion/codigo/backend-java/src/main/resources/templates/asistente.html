@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistente Institucional — Vista de Demostración RAG + MCP</title>
+  <title>Asistente Virtual — Universidad Privada de Tacna</title>
   <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
   <link th:href="@{/css/figma-theme.css}" rel="stylesheet" />
 </head>
@@ -13,13 +13,14 @@
   <div class="container-fluid d-flex justify-content-between align-items-center">
     <div class="d-flex align-items-center gap-3">
       <a href="/" class="logo-box text-decoration-none">UPT</a>
-      <span class="fw-bold">Asistente institucional</span>
-      <span class="pill-online">Servicio en línea</span>
+      <span class="fw-bold">Asistente virtual</span>
+      <span class="pill-online">En línea</span>
     </div>
     <div class="d-flex align-items-center gap-2">
       <span class="small text-secondary" th:text="${username}">Invitado</span>
+      <button id="btnToggleDetails" type="button" class="btn btn-figma-outline btn-sm">Ver detalle</button>
       <a th:if="${isAuthenticated}" href="/portal" class="btn btn-figma-outline btn-sm">Mi Portal</a>
-      <a th:if="${isAdmin}" href="/admin" class="btn btn-figma-outline btn-sm">Admin PDF</a>
+      <a th:if="${isAdmin}" href="/admin" class="btn btn-figma-outline btn-sm">Administración</a>
       <a th:if="${!isAuthenticated}" href="/login" class="btn btn-figma-dark btn-sm">Ingresar</a>
       <form th:if="${isAuthenticated}" th:action="@{/logout}" method="post" class="d-inline">
         <button type="submit" class="btn btn-figma-outline btn-sm">Salir</button>
@@ -30,35 +31,30 @@
 
 <div class="container-fluid py-3 px-3">
   <div class="row g-3">
-    <!-- Left Sidebar (Figma Page 7) -->
-    <aside class="col-lg-2 d-flex flex-column justify-content-between" style="min-height: 82vh;">
+    <!-- Left Sidebar -->
+    <aside class="col-lg-3 d-flex flex-column justify-content-between" style="min-height: 82vh;">
       <div>
         <button id="btnNewChat" type="button" class="btn btn-figma-dark w-100 mb-3">+ Nueva conversación</button>
-        <div class="small text-muted fw-bold mb-2">EJEMPLOS RÁPIDOS</div>
+        <div class="small text-muted fw-bold mb-2">CONSULTAS SUGERIDAS</div>
         <button type="button" class="sidebar-nav-btn quick-q">¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?</button>
         <button type="button" class="sidebar-nav-btn quick-q">¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?</button>
-        <button type="button" class="sidebar-nav-btn quick-q">¿Qué documentos PDF hay cargados en el índice?</button>
-        <button type="button" class="sidebar-nav-btn quick-q">¿Cuál es el estado del motor ProjectSevera?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Qué manuales técnicos están disponibles?</button>
         <button type="button" class="sidebar-nav-btn quick-q">¿Cuál es el calendario académico vigente?</button>
         <button type="button" class="sidebar-nav-btn quick-q">¿Qué clases tengo mañana?</button>
         <button type="button" class="sidebar-nav-btn quick-q">Quiero hablar con una persona sobre un trámite nuevo.</button>
       </div>
       <div class="small text-muted border-top pt-2">
-        Las conversaciones se gestionan localmente con aislamiento por sesión.
+        Respuestas basadas únicamente en documentos oficiales vigentes y tu sesión institucional.
       </div>
     </aside>
 
-    <!-- Center Chat Area -->
-    <section class="col-lg-6">
+    <!-- Center Chat Area (expanded cleanly by default) -->
+    <section id="chatMainCol" class="col-lg-9">
       <div class="figma-card p-3 d-flex flex-column" style="height: 82vh;">
-        <div class="text-center small text-muted border-bottom pb-2 mb-3">
-          Procesamiento local híbrido: tus consultas se validan en Azure y se procesan en ProjectSevera vía Tailscale.
-        </div>
-
         <div id="demoMessages" class="flex-grow-1 overflow-auto d-flex flex-column gap-3 pe-1">
           <div class="chat-bubble-bot">
-            Bienvenido al <strong>Asistente Institucional RAG + MCP</strong>. Realiza una consulta para observar las citas por página,
-            la consulta de herramientas MCP en solo lectura y la traza en vivo en el panel derecho.
+            Hola, soy el <strong>Asistente Virtual de la UPT</strong>. Puedes consultarme sobre los manuales técnicos oficiales,
+            el calendario académico o tus trámites y te responderé citando siempre la fuente.
           </div>
         </div>
 
@@ -67,76 +63,50 @@
           <button type="submit" class="btn btn-figma-dark px-4">Enviar</button>
         </form>
         <div class="text-center text-muted mt-1" style="font-size: 0.74rem;">
-          El asistente puede equivocarse: verifica en la fuente citada.
+          El asistente puede equivocarse: verifica siempre la página oficial citada.
         </div>
       </div>
     </section>
 
-    <!-- Right Panel: "Cómo se respondió — Vista de demostración" (Figma Page 7) -->
-    <aside class="col-lg-4">
+    <!-- Optional Details Drawer (collapsed by default, toggled with "Ver detalle") -->
+    <aside id="detailsPanel" class="col-lg-3 d-none">
       <div class="figma-card p-3" style="min-height: 82vh;">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold mb-0">Cómo se respondió</h2>
-          <span class="pill-gray">Vista de demostración</span>
+          <h2 class="h6 fw-bold mb-0">Detalle de la respuesta</h2>
+          <button id="btnCloseDetails" type="button" class="btn-close btn-sm" aria-label="Cerrar"></button>
         </div>
 
         <div id="traceList">
           <div class="trace-step-card">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="badge rounded-pill text-bg-dark">1</span>
-              <strong class="small">Revisa tu pregunta</strong>
+              <strong class="small">Validación</strong>
             </div>
-            <div class="small text-secondary">Comprueba que sea una consulta válida.</div>
+            <div class="small text-secondary">Comprueba la consulta y permisos de sesión.</div>
           </div>
           <div class="trace-step-card">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="badge rounded-pill text-bg-dark">2</span>
               <span class="pill-blue">Documentos</span>
-              <strong class="small">Busca en documentos oficiales</strong>
+              <strong class="small">Búsqueda oficial</strong>
             </div>
-            <div class="small text-secondary">Reúne fragmentos útiles; si no hay sustento, se abstiene.</div>
+            <div class="small text-secondary">Consulta manuales vigentes; si no hay evidencia, se abstiene.</div>
           </div>
           <div class="trace-step-card">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="badge rounded-pill text-bg-dark">3</span>
-              <span class="pill-orange">Tus datos</span>
-              <strong class="small">Consulta MCP (solo lectura)</strong>
+              <span class="pill-orange">Cuenta</span>
+              <strong class="small">Datos académicos</strong>
             </div>
-            <div class="small text-secondary">Solo ve datos autorizados, nunca los de otra persona.</div>
+            <div class="small text-secondary">Solo consulta tu propia información bajo sesión iniciada.</div>
           </div>
           <div class="trace-step-card">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="badge rounded-pill text-bg-dark">4</span>
-              <strong class="small">Redacta la respuesta</strong>
+              <strong class="small">Verificación</strong>
             </div>
-            <div class="small text-secondary">Usa únicamente la evidencia encontrada.</div>
+            <div class="small text-secondary">Comprueba que cada fuente citada corresponda a documentos activos.</div>
           </div>
-          <div class="trace-step-card">
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge rounded-pill text-bg-dark">5</span>
-              <strong class="small">Verifica antes de enviar</strong>
-            </div>
-            <div class="small text-secondary">Las fuentes citadas existen y no hay datos de terceros.</div>
-          </div>
-        </div>
-
-        <hr class="my-3" />
-        <div class="small fw-bold mb-2">Ruta de la consulta</div>
-        <div class="text-center small">
-          <div class="figma-card py-1 px-2 mb-1">Pantalla de chat</div>
-          <div>&darr;</div>
-          <div class="figma-card py-1 px-2 my-1">Verificación de acceso (Spring Security)</div>
-          <div>&darr;</div>
-          <div class="figma-card py-1 px-2 my-1 fw-semibold">Asistente Hexagonal</div>
-          <div>&darr;</div>
-          <div class="d-flex justify-content-center gap-1 flex-wrap mt-1">
-            <span class="pill-blue">Documentos oficiales</span>
-            <span class="pill-orange">Sistema académico MCP</span>
-            <span class="pill-amber">Solicitudes</span>
-          </div>
-        </div>
-        <div class="citation-box text-center mt-3">
-          Todo funciona dentro de la infraestructura controlada: tus datos no salen a terceros.
         </div>
       </div>
     </aside>
@@ -151,6 +121,20 @@
   const demoSubmitBtn = demoForm.querySelector('button[type="submit"]');
   const demoInput = document.getElementById('demoInput');
   const traceList = document.getElementById('traceList');
+  const chatMainCol = document.getElementById('chatMainCol');
+  const detailsPanel = document.getElementById('detailsPanel');
+  const btnToggleDetails = document.getElementById('btnToggleDetails');
+
+  function toggleDetails(forceShow) {
+    const show = typeof forceShow === 'boolean' ? forceShow : detailsPanel.classList.contains('d-none');
+    detailsPanel.classList.toggle('d-none', !show);
+    chatMainCol.classList.toggle('col-lg-9', !show);
+    chatMainCol.classList.toggle('col-lg-6', show);
+    btnToggleDetails.textContent = show ? 'Ocultar detalle' : 'Ver detalle';
+  }
+
+  btnToggleDetails.addEventListener('click', () => toggleDetails());
+  document.getElementById('btnCloseDetails').addEventListener('click', () => toggleDetails(false));
 
   document.getElementById('btnNewChat').addEventListener('click', () => {
     demoMessages.innerHTML = `<div class="chat-bubble-bot">Nueva conversación iniciada. Escribe tu consulta.</div>`;
@@ -164,10 +148,10 @@
         <div class="trace-step-card">
           <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge rounded-pill text-bg-dark">${s.step}</span>
-            <span class="${tagClass}">${s.tag}</span>
-            <strong class="small">${s.title}</strong>
+            <span class="${tagClass}">${SeveraChatUi.escapeHtml(s.tag)}</span>
+            <strong class="small">${SeveraChatUi.escapeHtml(s.title)}</strong>
           </div>
-          <div class="small text-secondary">${s.detail}</div>
+          <div class="small text-secondary">${SeveraChatUi.escapeHtml(s.detail)}</div>
         </div>`;
     }).join('');
   }
@@ -183,7 +167,7 @@
 
     const bDiv = document.createElement('div');
     bDiv.className = 'chat-bubble-bot';
-    bDiv.textContent = 'Consultando documentos vigentes y MCP...';
+    bDiv.textContent = 'Consultando fuentes oficiales...';
     demoMessages.appendChild(bDiv);
     demoMessages.scrollTop = demoMessages.scrollHeight;
     if (demoSubmitBtn) demoSubmitBtn.disabled = true;
@@ -197,14 +181,14 @@
       const data = await resp.json();
 
       let badges = '';
-      if (data.mcpData) badges += `<span class="pill-orange me-1">${SeveraChatUi.escapeHtml(data.mcpData.toolName)}</span>`;
-      if (Array.isArray(data.citations) && data.citations.length > 0) badges += `<span class="pill-blue me-1">Reglamento / PDF</span>`;
-      if (data.insufficientEvidence) badges += `<span class="pill-amber">Sin sustento suficiente</span>`;
+      if (data.mcpData) badges += `<span class="pill-orange me-1">${SeveraChatUi.escapeHtml(SeveraChatUi.formatSourceTag(data.mcpData.toolName))}</span>`;
+      if (Array.isArray(data.citations) && data.citations.length > 0) badges += `<span class="pill-blue me-1">Manuales oficiales</span>`;
+      if (data.insufficientEvidence) badges += `<span class="pill-amber">Sin evidencia disponible</span>`;
 
       let citations = '';
       if (Array.isArray(data.citations)) {
         citations = data.citations.map((c, idx) =>
-          `<div class="citation-box">[${idx + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page} &middot; v${c.version} (score ${c.score})</div>`
+          `<div class="citation-box">[${idx + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page}</div>`
         ).join('');
       }
 
@@ -253,7 +237,7 @@
       }
     } catch (err) {
       bDiv.classList.add('text-danger');
-      bDiv.textContent = 'Error de comunicación con el backend.';
+      bDiv.textContent = 'Error de comunicación con el servicio.';
     } finally {
       if (demoSubmitBtn) demoSubmitBtn.disabled = false;
     }

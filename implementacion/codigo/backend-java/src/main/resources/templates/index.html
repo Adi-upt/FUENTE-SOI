@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universidad Privada de Tacna — Portal Académico y Asistente RAG + MCP</title>
+  <title>Universidad Privada de Tacna — Portal de Documentación y Asistencia</title>
   <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
   <link th:href="@{/css/figma-theme.css}" rel="stylesheet" />
 </head>
@@ -21,17 +21,16 @@
     <div class="d-flex align-items-center gap-4 flex-wrap">
       <a href="/" class="logo-box text-decoration-none">UPT &bull; PORTAL ACADÉMICO</a>
       <nav class="d-none d-md-flex gap-3 small">
-        <a href="#accesos" class="text-decoration-none text-dark">Admisión</a>
-        <a href="#accesos" class="text-decoration-none text-dark">Trámites</a>
-        <a href="#avisos" class="text-decoration-none text-dark">Calendario académico</a>
-        <a href="#documentos" class="text-decoration-none text-dark">Reglamentos</a>
-        <a href="/asistente" class="text-decoration-none text-dark fw-semibold">Asistente IA</a>
+        <a href="#documentos" class="text-decoration-none text-dark">Manuales</a>
+        <a href="#accesos" class="text-decoration-none text-dark">Servicios</a>
+        <a href="#avisos" class="text-decoration-none text-dark">Calendario</a>
+        <a href="/asistente" class="text-decoration-none text-dark fw-semibold">Asistente</a>
       </nav>
     </div>
     <div class="d-flex align-items-center gap-2">
       <a th:if="${isAuthenticated}" href="/portal" class="btn btn-figma-outline btn-sm px-3">Mi Portal</a>
       <a th:if="${!isAuthenticated}" href="/login" class="btn btn-figma-dark btn-sm px-3">Ingresar</a>
-      <a href="/admin" class="btn btn-figma-outline btn-sm px-3">Admin PDF</a>
+      <a href="/admin" class="btn btn-figma-outline btn-sm px-3">Administración</a>
     </div>
   </div>
 </header>
@@ -41,11 +40,10 @@
   <section class="row align-items-center g-4 mb-5">
     <div class="col-lg-6">
       <h1 class="display-6 fw-bold mb-3" style="line-height: 1.15;">
-        ¿Dudas sobre manuales técnicos, redes o tus servicios UPT?
+        Consulta manuales oficiales y servicios académicos al instante
       </h1>
       <p class="text-secondary mb-4">
-        Consulta documentación oficial vigente (NIST, RFC, Linux, Spring Boot, WireGuard y OWASP) con página exacta citada,
-        abstención controlada y datos académicos vía MCP.
+        Realiza consultas sobre documentación técnica vigente, calendario académico o trámites estudiantiles y recibe respuestas verificables con la fuente y página exacta.
       </p>
 
       <form id="heroSearchForm" class="d-flex gap-2 mb-3">
@@ -57,9 +55,9 @@
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="chip-btn" data-q="¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?">WireGuard UDP</button>
         <button type="button" class="chip-btn" data-q="¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?">Puerto Spring Boot</button>
-        <button type="button" class="chip-btn" data-q="¿Qué tipos de respaldo de servidor recomienda la guía de seguridad general de servidores?">Respaldos NIST</button>
-        <button type="button" class="chip-btn" data-q="¿Qué manuales PDF hay cargados en el catálogo?">Manuales (MCP)</button>
-        <button type="button" class="chip-btn" data-q="¿Cuál es el calendario académico vigente?">Calendario (MCP)</button>
+        <button type="button" class="chip-btn" data-q="¿Qué tipos de respaldo de servidor recomienda la guía de seguridad general de servidores?">Respaldos de servidor</button>
+        <button type="button" class="chip-btn" data-q="¿Qué manuales PDF hay cargados en el catálogo?">Catálogo de manuales</button>
+        <button type="button" class="chip-btn" data-q="¿Cuál es el calendario académico vigente?">Calendario 2026-II</button>
         <a href="/portal" class="chip-btn text-decoration-none">Mi horario</a>
       </div>
 
@@ -67,7 +65,7 @@
       <div id="heroResultBox" class="figma-card p-3 mt-3 d-none">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="small fw-semibold">Respuesta del Asistente</span>
-          <a href="/asistente" class="small text-decoration-none">Ver traza completa &rarr;</a>
+          <a href="/asistente" class="small text-decoration-none">Abrir en chat completo &rarr;</a>
         </div>
         <div id="heroAnswerText" class="small text-dark"></div>
         <div id="heroCitations" class="mt-2"></div>
@@ -75,28 +73,38 @@
     </div>
 
     <div class="col-lg-6">
-      <div class="figma-card p-4 text-center" style="background: repeating-linear-gradient(-45deg, #f7f7f4, #f7f7f4 10px, #efefeb 10px, #efefeb 20px);">
-        <svg viewBox="0 0 420 220" width="100%" height="210" aria-label="Arquitectura RAG + MCP Universidad Privada de Tacna">
-          <rect x="20" y="30" width="110" height="72" rx="8" fill="#ffffff" stroke="#a1a1aa" />
-          <text x="75" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b">Portal Web</text>
-          <text x="75" y="79" text-anchor="middle" font-size="9" fill="#52525b">Azure IIS + Java 21</text>
-
-          <rect x="155" y="30" width="110" height="72" rx="8" fill="#18181b" />
-          <text x="210" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Asistente RAG</text>
-          <text x="210" y="79" text-anchor="middle" font-size="9" fill="#d4d4d8">Citas + Abstención</text>
-
-          <rect x="290" y="30" width="110" height="72" rx="8" fill="#ffffff" stroke="#a1a1aa" />
-          <text x="345" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b">ProjectSevera</text>
-          <text x="345" y="79" text-anchor="middle" font-size="9" fill="#52525b">FastAPI + Tailscale</text>
-
-          <rect x="90" y="132" width="240" height="58" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-dasharray="4 3" />
-          <text x="210" y="157" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18181b">MCP Solo Lectura + PDFs Vigentes</text>
-          <text x="210" y="174" text-anchor="middle" font-size="9" fill="#52525b">Validación en doble capa &bull; Sin datos de terceros</text>
-
-          <line x1="130" y1="66" x2="155" y2="66" stroke="#18181b" stroke-width="1.5" />
-          <line x1="265" y1="66" x2="290" y2="66" stroke="#18181b" stroke-width="1.5" />
-          <line x1="210" y1="102" x2="210" y2="132" stroke="#18181b" stroke-width="1.5" />
-        </svg>
+      <div class="figma-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="fw-bold">Centro de Consulta Documental UPT</span>
+          <span class="pill-online">Disponible 2026-II</span>
+        </div>
+        <p class="small text-secondary mb-3">
+          Accede en un solo lugar a los manuales institucionales y guías técnicas vigentes sin recorrer cientos de páginas manualmente.
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <div class="citation-box text-center mt-0">
+              <div class="fw-bold h6 mb-0" th:text="${#lists.size(activeDocuments)}">20</div>
+              <div style="font-size: 0.72rem;">Manuales vigentes</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="citation-box text-center mt-0">
+              <div class="fw-bold h6 mb-0">Por página</div>
+              <div style="font-size: 0.72rem;">Citas verificadas</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="citation-box text-center mt-0">
+              <div class="fw-bold h6 mb-0">2026-II</div>
+              <div style="font-size: 0.72rem;">Portal académico</div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/asistente" class="btn btn-figma-dark btn-sm flex-grow-1">Abrir chat completo &rarr;</a>
+          <a href="/portal" class="btn btn-figma-outline btn-sm">Ir a Mi Portal</a>
+        </div>
       </div>
     </div>
   </section>
@@ -105,23 +113,23 @@
   <section id="accesos" class="row g-3 mb-5">
     <div class="col-md-3 col-sm-6">
       <a href="#documentos" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
-        <span class="pill-gray d-inline-block mb-2">PDF</span>
+        <span class="pill-gray d-inline-block mb-2">Biblioteca</span>
         <h2 class="h6 fw-bold">Manuales técnicos</h2>
-        <p class="small text-secondary mb-0">20 manuales oficiales vigentes con cita por página y búsqueda híbrida.</p>
+        <p class="small text-secondary mb-0">Documentación oficial vigente con referencia por página.</p>
       </a>
     </div>
     <div class="col-md-3 col-sm-6">
       <a href="/asistente" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
-        <span class="pill-blue d-inline-block mb-2">RAG + Traza</span>
-        <h2 class="h6 fw-bold">Asistente y demostración</h2>
-        <p class="small text-secondary mb-0">Prueba consultas libres, abstención segura y traza paso a paso.</p>
+        <span class="pill-blue d-inline-block mb-2">Chat</span>
+        <h2 class="h6 fw-bold">Asistente virtual</h2>
+        <p class="small text-secondary mb-0">Respuestas en lenguaje natural basadas en documentos oficiales.</p>
       </a>
     </div>
     <div class="col-md-3 col-sm-6">
       <a href="/portal" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
-        <span class="pill-online d-inline-block mb-2">MCP</span>
+        <span class="pill-online d-inline-block mb-2">Cuenta</span>
         <h2 class="h6 fw-bold">Mi horario y trámites</h2>
-        <p class="small text-secondary mb-0">Seguimiento en línea con sesión institucional bajo lectura segura.</p>
+        <p class="small text-secondary mb-0">Seguimiento en línea de clases y solicitudes con tu sesión.</p>
       </a>
     </div>
     <div class="col-md-3 col-sm-6">
@@ -228,7 +236,7 @@
       if (data.mcpData) {
         const mcpBadge = document.createElement('span');
         mcpBadge.className = 'pill-orange me-1 mb-2 d-inline-block';
-        mcpBadge.textContent = `MCP · ${data.mcpData.toolName}`;
+        mcpBadge.textContent = SeveraChatUi.formatSourceTag(data.mcpData.toolName);
         heroCitations.appendChild(mcpBadge);
       }
       if (Array.isArray(data.citations) && data.citations.length > 0) {

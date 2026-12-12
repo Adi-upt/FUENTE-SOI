@@ -89,9 +89,21 @@ window.SeveraChatUi = (() => {
     });
   }
 
+  function formatSourceTag(toolName) {
+    const labels = {
+      getStudentSchedule: 'Mi horario',
+      getStudentTramites: 'Mis trámites',
+      getAcademicCalendar: 'Calendario académico',
+      getDocumentIndexStatus: 'Catálogo oficial',
+      getServiceStatus: 'Estado del sistema'
+    };
+    return labels[toolName] || toolName;
+  }
+
   return {
     escapeHtml,
     renderSafeMarkdown,
-    wireExclusiveFeedback
+    wireExclusiveFeedback,
+    formatSourceTag
   };
 })();

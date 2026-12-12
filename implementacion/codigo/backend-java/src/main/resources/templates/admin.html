@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="_csrf" th:content="${_csrf.token}" />
   <meta name="_csrf_header" th:content="${_csrf.headerName}" />
-  <title>Gestión Documental PDF — ProjectSevera ADMIN</title>
+  <title>Administración Documental — Universidad Privada de Tacna</title>
   <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
   <link th:href="@{/css/figma-theme.css}" rel="stylesheet" />
 </head>
@@ -18,8 +18,8 @@
       <span class="fw-bold">Panel Administrador &middot; Documentos PDF</span>
     </div>
     <div class="d-flex gap-2">
-      <a href="/asistente" class="btn btn-figma-outline btn-sm">Asistente Demo</a>
-      <a href="/portal" class="btn btn-figma-outline btn-sm">Vista Portal</a>
+      <a href="/asistente" class="btn btn-figma-outline btn-sm">Asistente</a>
+      <a href="/portal" class="btn btn-figma-outline btn-sm">Mi Portal</a>
       <form th:action="@{/logout}" method="post" class="d-inline">
         <button type="submit" class="btn btn-figma-dark btn-sm">Cerrar Sesión</button>
       </form>
@@ -29,8 +29,8 @@
 
 <main class="container py-4">
   <div id="mcpStatusBox" class="figma-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span id="mcpStatusText" class="small text-secondary">Estado de sincronización e infraestructura MCP listo para consultar.</span>
-    <button id="btnCheckMcp" type="button" class="btn btn-figma-outline btn-sm">Consultar Estado MCP</button>
+    <span id="mcpStatusText" class="small text-secondary">Estado de indexación y nodo de procesamiento listo para consultar.</span>
+    <button id="btnCheckMcp" type="button" class="btn btn-figma-outline btn-sm">Verificar estado del sistema</button>
   </div>
 
   <div class="figma-card p-4 mb-4">
@@ -52,7 +52,7 @@
   </div>
 
   <div class="figma-card p-4">
-    <h2 class="h5 fw-bold mb-3">Repositorio Documental (metadata.json)</h2>
+    <h2 class="h5 fw-bold mb-3">Documentos indexados</h2>
     <div class="table-responsive">
       <table class="table table-sm align-middle mb-0">
         <thead>

@@ -163,5 +163,16 @@ class McpSecurityTest {
                 .andExpect(jsonPath("$.insufficientEvidence").value(false))
                 .andExpect(jsonPath("$.suggestHumanHandoff").value(true))
                 .andExpect(jsonPath("$.modelUsed").value("human-handoff"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "¿Quién soy?",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.suggestHumanHandoff").value(false))
+                .andExpect(jsonPath("$.modelUsed").value("session-identity"));
     }
 }
