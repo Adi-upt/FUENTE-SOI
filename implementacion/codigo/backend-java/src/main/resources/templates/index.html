@@ -203,35 +203,19 @@
 <script th:src="@{/js/chat-ui.js}"></script>
 <script>
   const heroForm = document.getElementById('heroSearchForm');
+  const heroSubmitBtn = heroForm.querySelector('button[type="submit"]');
   const heroQuestion = document.getElementById('heroQuestion');
   const heroResultBox = document.getElementById('heroResultBox');
   const heroAnswerText = document.getElementById('heroAnswerText');
   const heroCitations = document.getElementById('heroCitations');
 
-  document.querySelectorAll('.chip-btn[data-q]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      heroQuestion.value = btn.getAttribute('data-q');
-      heroForm.dispatchEvent(new Event('submit'));
-    });
-  });
-
-  document.getElementById('cardCalendarAction').addEventListener('click', () => {
-    heroQuestion.value = '¿Cuál es el calendario académico vigente?';
-    heroForm.dispatchEvent(new Event('submit'));
-    heroQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-
-  document.getElementById('closeFloat').addEventListener('click', () => {
-    document.getElementById('floatingCard').classList.add('d-none');
-  });
-
-  heroForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = heroQuestion.value.trim();
+  async function runHeroQuery(question) {
+    const q = (question || '').trim();
     if (!q) return;
     heroResultBox.classList.remove('d-none');
     heroAnswerText.textContent = 'Consultando documentos vigentes y MCP...';
     heroCitations.innerHTML = '';
+    if (heroSubmitBtn) heroSubmitBtn.disabled = true;
 
     try {
       const resp = await fetch('/api/chat/query', {
@@ -257,7 +241,33 @@
       }
     } catch (err) {
       heroAnswerText.textContent = 'No se pudo contactar al servicio en este momento.';
+    } finally {
+      if (heroSubmitBtn) heroSubmitBtn.disabled = false;
     }
+  }
+
+  document.querySelectorAll('.chip-btn[data-q]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = btn.getAttribute('data-q');
+      heroQuestion.value = q;
+      runHeroQuery(q);
+    });
+  });
+
+  document.getElementById('cardCalendarAction').addEventListener('click', () => {
+    const q = '¿Cuál es el calendario académico vigente?';
+    heroQuestion.value = q;
+    heroQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    runHeroQuery(q);
+  });
+
+  document.getElementById('closeFloat').addEventListener('click', () => {
+    document.getElementById('floatingCard').classList.add('d-none');
+  });
+
+  heroForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await runHeroQuery(heroQuestion.value);
   });
 </script>
 </body>

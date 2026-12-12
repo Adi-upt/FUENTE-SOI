@@ -148,18 +148,12 @@
   const isAuth = /*[[${isAuthenticated}]]*/ false;
   const demoMessages = document.getElementById('demoMessages');
   const demoForm = document.getElementById('demoForm');
+  const demoSubmitBtn = demoForm.querySelector('button[type="submit"]');
   const demoInput = document.getElementById('demoInput');
   const traceList = document.getElementById('traceList');
 
   document.getElementById('btnNewChat').addEventListener('click', () => {
     demoMessages.innerHTML = `<div class="chat-bubble-bot">Nueva conversación iniciada. Escribe tu consulta.</div>`;
-  });
-
-  document.querySelectorAll('.quick-q').forEach(btn => {
-    btn.addEventListener('click', () => {
-      demoInput.value = btn.textContent;
-      demoForm.dispatchEvent(new Event('submit'));
-    });
   });
 
   function renderTrace(steps) {
@@ -178,16 +172,21 @@
     }).join('');
   }
 
-  demoForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = demoInput.value.trim();
+  async function runDemoQuery(question) {
+    const q = (question || '').trim();
     if (!q) return;
-    demoInput.value = '';
 
     const uDiv = document.createElement('div');
     uDiv.className = 'chat-bubble-user';
     uDiv.textContent = q;
     demoMessages.appendChild(uDiv);
+
+    const bDiv = document.createElement('div');
+    bDiv.className = 'chat-bubble-bot';
+    bDiv.textContent = 'Consultando documentos vigentes y MCP...';
+    demoMessages.appendChild(bDiv);
+    demoMessages.scrollTop = demoMessages.scrollHeight;
+    if (demoSubmitBtn) demoSubmitBtn.disabled = true;
 
     try {
       const resp = await fetch('/api/chat/query', {
@@ -196,18 +195,16 @@
         body: JSON.stringify({ question: q, topK: 5 })
       });
       const data = await resp.json();
-      const bDiv = document.createElement('div');
-      bDiv.className = 'chat-bubble-bot';
 
       let badges = '';
-      if (data.mcpData) badges += `<span class="pill-orange me-1">${data.mcpData.toolName}</span>`;
+      if (data.mcpData) badges += `<span class="pill-orange me-1">${SeveraChatUi.escapeHtml(data.mcpData.toolName)}</span>`;
       if (Array.isArray(data.citations) && data.citations.length > 0) badges += `<span class="pill-blue me-1">Reglamento / PDF</span>`;
       if (data.insufficientEvidence) badges += `<span class="pill-amber">Sin sustento suficiente</span>`;
 
       let citations = '';
       if (Array.isArray(data.citations)) {
         citations = data.citations.map((c, idx) =>
-          `<div class="citation-box">[${idx + 1}] ${c.title} &middot; Pág. ${c.page} &middot; v${c.version} (score ${c.score})</div>`
+          `<div class="citation-box">[${idx + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page} &middot; v${c.version} (score ${c.score})</div>`
         ).join('');
       }
 
@@ -216,7 +213,7 @@
         handoff = isAuth
           ? `<div class="handoff-box">
                <span class="pill-orange mb-1 d-inline-block">Solicitud de atención &middot; requiere tu confirmación</span>
-               <div class="small"><strong>Asunto:</strong> ${q.slice(0, 80)}</div>
+               <div class="small"><strong>Asunto:</strong> ${SeveraChatUi.escapeHtml(q.slice(0, 80))}</div>
                <div class="d-flex gap-2 mt-2">
                  <button type="button" class="btn btn-figma-dark btn-sm btn-confirm">Confirmar solicitud</button>
                  <button type="button" class="btn btn-figma-outline btn-sm btn-cancel">Cancelar</button>
@@ -234,7 +231,6 @@
           <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="true">Útil</button>
           <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="false">No útil</button>
         </div>`;
-      demoMessages.appendChild(bDiv);
       demoMessages.scrollTop = demoMessages.scrollHeight;
 
       SeveraChatUi.wireExclusiveFeedback(bDiv, q);
@@ -256,11 +252,25 @@
         bDiv.querySelector('.btn-cancel').addEventListener('click', () => cBtn.closest('.handoff-box').remove());
       }
     } catch (err) {
-      const eDiv = document.createElement('div');
-      eDiv.className = 'chat-bubble-bot text-danger';
-      eDiv.textContent = 'Error de comunicación con el backend.';
-      demoMessages.appendChild(eDiv);
+      bDiv.classList.add('text-danger');
+      bDiv.textContent = 'Error de comunicación con el backend.';
+    } finally {
+      if (demoSubmitBtn) demoSubmitBtn.disabled = false;
     }
+  }
+
+  document.querySelectorAll('.quick-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      runDemoQuery(btn.textContent);
+    });
+  });
+
+  demoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = demoInput.value.trim();
+    if (!q) return;
+    demoInput.value = '';
+    await runDemoQuery(q);
   });
 </script>
 </body>

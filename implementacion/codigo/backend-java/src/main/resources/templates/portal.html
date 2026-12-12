@@ -246,40 +246,46 @@
 
   const messagesBox = document.getElementById('portalChatMessages');
   const chatForm = document.getElementById('portalChatForm');
+  const chatSubmitBtn = chatForm.querySelector('button[type="submit"]');
   const chatInput = document.getElementById('portalChatInput');
 
   document.querySelectorAll('.prompt-suggest').forEach(b => {
     b.addEventListener('click', () => {
-      chatInput.value = b.textContent;
-      chatForm.dispatchEvent(new Event('submit'));
+      sendChat(b.textContent);
     });
   });
 
   document.getElementById('btnQuickTicket').addEventListener('click', () => {
-    chatInput.value = 'Quiero hablar con una persona sobre un nuevo trámite.';
-    chatForm.dispatchEvent(new Event('submit'));
+    sendChat('Quiero hablar con una persona sobre un nuevo trámite.');
   });
 
   async function sendChat(question) {
+    const q = (question || '').trim();
+    if (!q) return;
+
     const userDiv = document.createElement('div');
     userDiv.className = 'chat-bubble-user';
-    userDiv.textContent = question;
+    userDiv.textContent = q;
     messagesBox.appendChild(userDiv);
+
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-bubble-bot';
+    botDiv.textContent = 'Consultando...';
+    messagesBox.appendChild(botDiv);
     messagesBox.scrollTop = messagesBox.scrollHeight;
+    if (chatSubmitBtn) chatSubmitBtn.disabled = true;
 
     try {
       const resp = await fetch('/api/chat/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, topK: 4 })
+        body: JSON.stringify({ question: q, topK: 4 })
       });
       const data = await resp.json();
-      const botDiv = document.createElement('div');
-      botDiv.className = 'chat-bubble-bot';
 
       let tagsHtml = '';
       if (data.mcpData) {
-        tagsHtml += `<span class="pill-orange me-1">${data.mcpData.toolName}</span>`;
+        tagsHtml += `<span class="pill-orange me-1">${SeveraChatUi.escapeHtml(data.mcpData.toolName)}</span>`;
       }
       if (Array.isArray(data.citations) && data.citations.length > 0) {
         tagsHtml += `<span class="pill-blue me-1">Documentos</span>`;
@@ -291,7 +297,7 @@
       let citationsHtml = '';
       if (Array.isArray(data.citations)) {
         data.citations.forEach((c, i) => {
-          citationsHtml += `<div class="citation-box">[${i + 1}] ${c.title} &middot; Pág. ${c.page}</div>`;
+          citationsHtml += `<div class="citation-box">[${i + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page}</div>`;
         });
       }
 
@@ -300,7 +306,7 @@
         handoffHtml = `
           <div class="handoff-box">
             <span class="pill-orange mb-1 d-inline-block">Solicitud de atención &middot; requiere confirmación</span>
-            <div class="small"><strong>Asunto:</strong> ${question.slice(0, 60)}</div>
+            <div class="small"><strong>Asunto:</strong> ${SeveraChatUi.escapeHtml(q.slice(0, 60))}</div>
             <div class="d-flex gap-2 mt-2">
               <button type="button" class="btn btn-figma-dark btn-sm btn-confirm-ticket">Confirmar</button>
               <button type="button" class="btn btn-figma-outline btn-sm btn-cancel-ticket">Cancelar</button>
@@ -318,10 +324,9 @@
           <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="false">No útil</button>
         </div>`;
 
-      messagesBox.appendChild(botDiv);
       messagesBox.scrollTop = messagesBox.scrollHeight;
 
-      SeveraChatUi.wireExclusiveFeedback(botDiv, question);
+      SeveraChatUi.wireExclusiveFeedback(botDiv, q);
 
       const confirmBtn = botDiv.querySelector('.btn-confirm-ticket');
       if (confirmBtn) {
@@ -330,9 +335,9 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              subject: question.slice(0, 80),
+              subject: q.slice(0, 80),
               category: 'Trámites',
-              summary: data.answer || question
+              summary: data.answer || q
             })
           });
           if (tResp.ok) {
@@ -346,10 +351,10 @@
         });
       }
     } catch (err) {
-      const errDiv = document.createElement('div');
-      errDiv.className = 'chat-bubble-bot text-danger';
-      errDiv.textContent = 'Error de conexión con el servidor.';
-      messagesBox.appendChild(errDiv);
+      botDiv.classList.add('text-danger');
+      botDiv.textContent = 'Error de conexión con el servidor.';
+    } finally {
+      if (chatSubmitBtn) chatSubmitBtn.disabled = false;
     }
   }
 
