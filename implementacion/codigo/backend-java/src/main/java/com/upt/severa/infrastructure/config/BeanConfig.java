@@ -13,13 +13,16 @@ import com.upt.severa.application.service.QueryMcpToolService;
 import com.upt.severa.infrastructure.adapter.out.ai.AiCircuitBreaker;
 import com.upt.severa.infrastructure.adapter.out.ai.PythonAiAdapter;
 import com.upt.severa.infrastructure.adapter.out.ai.ResilientAiAdapter;
+import com.upt.severa.infrastructure.adapter.out.ai.strategy.AiProviderStrategy;
+import com.upt.severa.infrastructure.adapter.out.ai.strategy.FallbackApiStrategy;
+import com.upt.severa.infrastructure.adapter.out.ai.strategy.ProjectSeveraStrategy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
 /**
- * Cableado hexagonal de casos de uso y puertos de salida, incluyendo Circuit Breaker para IA.
+ * Cableado hexagonal de casos de uso y puertos de salida, con Circuit Breaker (State + Strategy).
  */
 @Configuration
 public class BeanConfig {
@@ -39,10 +42,12 @@ public class BeanConfig {
             @Value("${app.ai.circuit.failure-threshold:2}") int failureThreshold,
             @Value("${app.ai.circuit.open-duration-ms:30000}") long openDurationMs
     ) {
-        PythonAiAdapter primary = new PythonAiAdapter(primaryUrl, primaryKey, connectTimeoutMs, healthTimeoutMs, queryTimeoutMs);
-        PythonAiAdapter fallback = new PythonAiAdapter(fallbackUrl, fallbackKey, connectTimeoutMs, healthTimeoutMs, queryTimeoutMs);
+        AiProviderStrategy primaryStrategy = new ProjectSeveraStrategy(
+                new PythonAiAdapter(primaryUrl, primaryKey, connectTimeoutMs, healthTimeoutMs, queryTimeoutMs));
+        AiProviderStrategy fallbackStrategy = new FallbackApiStrategy(
+                new PythonAiAdapter(fallbackUrl, fallbackKey, connectTimeoutMs, healthTimeoutMs, queryTimeoutMs));
         AiCircuitBreaker cb = new AiCircuitBreaker(failureThreshold, openDurationMs);
-        return new ResilientAiAdapter(primary, fallback, fallbackEnabled, cb, auditLogPort);
+        return new ResilientAiAdapter(primaryStrategy, fallbackStrategy, fallbackEnabled, cb, auditLogPort);
     }
 
     @Bean

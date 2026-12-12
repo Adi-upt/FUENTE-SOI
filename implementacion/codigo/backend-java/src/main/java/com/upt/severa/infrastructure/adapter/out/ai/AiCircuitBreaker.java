@@ -1,11 +1,14 @@
 package com.upt.severa.infrastructure.adapter.out.ai;
 
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.CircuitState;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.ClosedState;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.HalfOpenState;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.OpenState;
+
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Máquina de estados thread-safe para Circuit Breaker (CLOSED -> OPEN -> HALF_OPEN).
+ * Contexto del patrón arquitectónico Circuit Breaker implementado mediante el patrón State.
  */
 public class AiCircuitBreaker {
 
@@ -17,9 +20,8 @@ public class AiCircuitBreaker {
 
     private final int failureThreshold;
     private final long openDurationMs;
-    private final AtomicReference<State> state = new AtomicReference<>(State.CLOSED);
     private final AtomicInteger consecutiveFailures = new AtomicInteger(0);
-    private final AtomicLong openedAtMs = new AtomicLong(0L);
+    private CircuitState currentState = new ClosedState();
 
     public AiCircuitBreaker(int failureThreshold, long openDurationMs) {
         this.failureThreshold = Math.max(1, failureThreshold);
@@ -27,42 +29,50 @@ public class AiCircuitBreaker {
     }
 
     public synchronized boolean allowPrimaryAttempt() {
-        State current = state.get();
-        if (current == State.CLOSED) {
-            return true;
-        }
-        if (current == State.OPEN) {
-            long elapsed = System.currentTimeMillis() - openedAtMs.get();
-            if (elapsed >= openDurationMs) {
-                state.set(State.HALF_OPEN);
-                return true;
-            }
-            return false;
-        }
-        // HALF_OPEN: permite sonda única
-        return true;
+        return currentState.allowPrimary(this);
     }
 
     public synchronized void recordSuccess() {
-        consecutiveFailures.set(0);
-        state.set(State.CLOSED);
+        currentState.onSuccess(this);
     }
 
     public synchronized void recordFailure() {
-        int fails = consecutiveFailures.incrementAndGet();
-        State current = state.get();
-        if (current == State.HALF_OPEN || fails >= failureThreshold) {
-            state.set(State.OPEN);
-            openedAtMs.set(System.currentTimeMillis());
-        }
+        currentState.onFailure(this);
     }
 
-    public State getState() {
-        State current = state.get();
-        if (current == State.OPEN && (System.currentTimeMillis() - openedAtMs.get()) >= openDurationMs) {
-            return State.HALF_OPEN;
+    public synchronized void transitionTo(CircuitState nextState) {
+        this.currentState = nextState;
+    }
+
+    public int incrementFailures() {
+        return consecutiveFailures.incrementAndGet();
+    }
+
+    public void resetFailures() {
+        consecutiveFailures.set(0);
+    }
+
+    public int getFailureThreshold() {
+        return failureThreshold;
+    }
+
+    public long getOpenDurationMs() {
+        return openDurationMs;
+    }
+
+    public synchronized CircuitState getCurrentStateObject() {
+        if (currentState instanceof OpenState open && open.isCooldownElapsed(openDurationMs)) {
+            currentState = new HalfOpenState();
         }
-        return current;
+        return currentState;
+    }
+
+    public synchronized String getStateName() {
+        return getCurrentStateObject().name();
+    }
+
+    public synchronized State getState() {
+        return State.valueOf(getStateName());
     }
 
     public int getConsecutiveFailures() {

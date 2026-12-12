@@ -1,6 +1,5 @@
 package com.upt.severa;
 
-import com.upt.severa.application.port.out.AiProcessingPort;
 import com.upt.severa.application.port.out.AuditLogPort;
 import com.upt.severa.domain.exception.AiEngineUnavailableException;
 import com.upt.severa.domain.model.AiHealthStatus;
@@ -9,6 +8,10 @@ import com.upt.severa.domain.model.McpToolResult;
 import com.upt.severa.domain.model.QueryResult;
 import com.upt.severa.infrastructure.adapter.out.ai.AiCircuitBreaker;
 import com.upt.severa.infrastructure.adapter.out.ai.ResilientAiAdapter;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.ClosedState;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.HalfOpenState;
+import com.upt.severa.infrastructure.adapter.out.ai.circuit.OpenState;
+import com.upt.severa.infrastructure.adapter.out.ai.strategy.AiProviderStrategy;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,17 +19,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CircuitBreakerTest {
 
     @Test
-    void routesToFallbackWhenPrimaryFailsAndRecoversWhenHalfOpenSucceeds() throws InterruptedException {
+    void stateAndStrategyPatternsRouteToFallbackAndRecover() throws InterruptedException {
         AtomicBoolean primaryUp = new AtomicBoolean(false);
         AtomicInteger primaryCalls = new AtomicInteger(0);
 
-        AiProcessingPort primary = new AiProcessingPort() {
+        AiProviderStrategy primary = new AiProviderStrategy() {
+            @Override public String getStrategyName() { return "ProjectSevera"; }
             @Override public AiHealthStatus healthCheck() {
                 return new AiHealthStatus(primaryUp.get(), "severa", "llama_server", primaryUp.get(), 1, 1, "g1");
             }
@@ -41,7 +46,8 @@ class CircuitBreakerTest {
             }
         };
 
-        AiProcessingPort fallback = new AiProcessingPort() {
+        AiProviderStrategy fallback = new AiProviderStrategy() {
+            @Override public String getStrategyName() { return "Respaldo API IA"; }
             @Override public AiHealthStatus healthCheck() {
                 return new AiHealthStatus(true, "fallback", "groq", true, 1, 1, "g1");
             }
@@ -54,31 +60,35 @@ class CircuitBreakerTest {
 
         AuditLogPort noopAudit = (e, a, o, d) -> {};
         AiCircuitBreaker cb = new AiCircuitBreaker(2, 1000L);
+        assertInstanceOf(ClosedState.class, cb.getCurrentStateObject());
+
         ResilientAiAdapter adapter = new ResilientAiAdapter(primary, fallback, true, cb, noopAudit);
 
-        // 1st and 2nd failures open the circuit and still return fallback answer
         QueryResult r1 = adapter.query("Pregunta 1", List.of(), 3, null);
+        assertInstanceOf(ClosedState.class, cb.getCurrentStateObject());
         QueryResult r2 = adapter.query("Pregunta 2", List.of(), 3, null);
         assertTrue(r1.modelUsed().contains("Respaldo"));
         assertTrue(r2.modelUsed().contains("Respaldo"));
-        assertEquals(AiCircuitBreaker.State.OPEN, adapter.getCircuitState());
+        assertInstanceOf(OpenState.class, cb.getCurrentStateObject());
         assertEquals(2, primaryCalls.get());
 
-        // While OPEN, primary is NOT hit (fail-fast bypass directly to fallback)
+        // Mientras está OPEN, se evita tocar el primario (ganancia de rendimiento O(1))
         adapter.query("Pregunta 3", List.of(), 3, null);
         assertEquals(2, primaryCalls.get());
 
-        // Wait openDurationMs -> HALF_OPEN -> primary recovers -> CLOSED
+        // Al pasar openDurationMs cambia a HalfOpenState, y tras éxito vuelve a ClosedState
         Thread.sleep(1050L);
+        assertInstanceOf(HalfOpenState.class, cb.getCurrentStateObject());
         primaryUp.set(true);
         QueryResult r4 = adapter.query("Pregunta 4", List.of(), 3, null);
         assertEquals("Qwen2.5-14B", r4.modelUsed());
-        assertEquals(AiCircuitBreaker.State.CLOSED, adapter.getCircuitState());
+        assertInstanceOf(ClosedState.class, cb.getCurrentStateObject());
     }
 
     @Test
     void throwsUnavailableWhenFallbackDisabled() {
-        AiProcessingPort downPrimary = new AiProcessingPort() {
+        AiProviderStrategy downPrimary = new AiProviderStrategy() {
+            @Override public String getStrategyName() { return "ProjectSevera"; }
             @Override public AiHealthStatus healthCheck() { return new AiHealthStatus(false, "severa", "none", false, 0, 0, "g0"); }
             @Override public int indexDocument(Document d, byte[] b) { throw new AiEngineUnavailableException("down"); }
             @Override public void deleteDocument(String id, int v) {}
