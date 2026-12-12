@@ -38,6 +38,7 @@ _BILINGUAL_TECH_TERMS: Dict[str, str] = {
     "respaldo": "backup backups full incremental differential",
     "respaldos": "backup backups full incremental differential",
     "cortafuegos": "firewall firewalls policy netfilter",
+    "firewall": "firewalls policy control flow network traffic devices programs",
     "contrasena": "password passwords salted hashed hashing authentication",
     "contrasenas": "password passwords salted hashed hashing authentication",
     "guardar": "store storage",

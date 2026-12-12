@@ -41,6 +41,26 @@ public abstract class AbstractRagQueryTemplate {
             );
         }
 
+        if (isGreetingOrHelpRequest(qLower)) {
+            String guideMsg = buildGreetingOrHelpMessage(activeDocs.size(), authenticated, actor);
+            List<TraceStep> guideSteps = buildTraceSteps(activeDocs.size(), null, false, false, false);
+            recordAudit(actor, "ASSISTANT_GUIDE", "docs=" + activeDocs.size());
+            return new QueryResult(
+                    guideMsg, false, List.of(), null, "assistant-guide", 0, 0, "none", guideSteps, false
+            );
+        }
+
+        if (isFarewellOrThanks(qLower)) {
+            String courtesyMsg = "Con gusto. Si tienes otra duda sobre los manuales técnicos oficiales, el calendario académico"
+                    + (authenticated ? " o tu horario y trámites" : "")
+                    + ", escríbela aquí.";
+            List<TraceStep> courtesySteps = buildTraceSteps(activeDocs.size(), null, false, false, false);
+            recordAudit(actor, "ASSISTANT_COURTESY", "farewell_or_thanks");
+            return new QueryResult(
+                    courtesyMsg, false, List.of(), null, "assistant-courtesy", 0, 0, "none", courtesySteps, false
+            );
+        }
+
         if (asksForHuman) {
             List<TraceStep> handoffSteps = buildTraceSteps(activeDocs.size(), null, false, false, true);
             recordAudit(actor, "HUMAN_HANDOFF_SUGGESTED", "direct_request");
@@ -141,6 +161,74 @@ public abstract class AbstractRagQueryTemplate {
 
     protected static boolean asksForIdentity(String q) {
         return q.contains("quien soy") || q.contains("quién soy") || q.contains("mi usuario") || q.contains("mi cuenta");
+    }
+
+    private static String normalizeShortQuery(String q) {
+        if (q == null) {
+            return "";
+        }
+        return q.replaceAll("[¿?¡!.,;:]+", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    protected static boolean isGreetingOrHelpRequest(String q) {
+        String norm = normalizeShortQuery(q);
+        if (norm.isEmpty() || norm.length() > 60) {
+            return false;
+        }
+        Set<String> greetings = Set.of(
+                "hola", "hola que tal", "hola qué tal", "buenos dias", "buenos días",
+                "buenas tardes", "buenas noches", "buenas", "que tal", "qué tal",
+                "saludos", "hey", "hi", "hello"
+        );
+        if (greetings.contains(norm)) {
+            return true;
+        }
+        Set<String> helpExact = Set.of(
+                "ayuda", "help", "opciones", "menu", "menú",
+                "que haces", "qué haces", "como funcionas", "cómo funcionas",
+                "para que sirves", "para qué sirves"
+        );
+        if (helpExact.contains(norm)) {
+            return true;
+        }
+        return (norm.contains("que puedes hacer") || norm.contains("qué puedes hacer")
+                || norm.contains("en que me puedes ayudar") || norm.contains("en qué me puedes ayudar")
+                || norm.contains("en que puedes ayudar") || norm.contains("en qué puedes ayudar")
+                || norm.contains("que temas") || norm.contains("qué temas")
+                || norm.contains("como te uso") || norm.contains("cómo te uso"))
+                && !norm.contains("nist") && !norm.contains("spring") && !norm.contains("wireguard")
+                && !norm.contains("linux") && !norm.contains("debian") && !norm.contains("docker")
+                && !norm.contains("owasp") && !norm.contains("firewall") && !norm.contains("postgres");
+    }
+
+    protected static boolean isFarewellOrThanks(String q) {
+        String norm = normalizeShortQuery(q);
+        if (norm.isEmpty() || norm.length() > 40) {
+            return false;
+        }
+        return Set.of(
+                "gracias", "muchas gracias", "ok gracias", "vale gracias", "listo gracias",
+                "adios", "adiós", "hasta luego", "nos vemos", "chao", "bye", "ok", "listo"
+        ).contains(norm);
+    }
+
+    private static String buildGreetingOrHelpMessage(int activeDocCount, boolean authenticated, String actor) {
+        String docLabel = activeDocCount == 1 ? "1 manual técnico oficial" : activeDocCount + " manuales técnicos oficiales";
+        return "Hola" + (authenticated ? " **" + actor + "**" : "") + ", soy el **Asistente Virtual de la UPT**. "
+                + "Puedo ayudarte sin inventar respuestas con lo siguiente:\n\n"
+                + "- **Manuales técnicos oficiales (" + docLabel + ")**: respondo dudas sobre Spring Boot, WireGuard, Linux/Debian, redes, seguridad NIST/OWASP y bases de datos citando documento y página.\n"
+                + "- **Catálogo y calendario académico**: consulta los manuales cargados en el índice y las fechas del ciclo vigente.\n"
+                + (authenticated
+                    ? "- **Tu información académica**: consulta tu horario de clases y el estado de tus trámites vigentes.\n"
+                    : "- **Consultas académicas personales**: inicia sesión desde **Ingresar** para ver tu horario o trámites.\n")
+                + "- **Atención humana**: si prefieres o si no hay evidencia suficiente, puedes solicitar derivación con un asesor.\n\n"
+                + "**Ejemplos que puedes probar:**\n"
+                + "- ¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?\n"
+                + "- ¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?\n"
+                + "- ¿Qué manuales técnicos están disponibles?\n"
+                + "- ¿Cuál es el calendario académico vigente?";
     }
 
     protected static boolean wantsHumanHandoff(String q) {

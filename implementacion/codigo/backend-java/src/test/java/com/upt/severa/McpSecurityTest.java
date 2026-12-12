@@ -174,5 +174,38 @@ class McpSecurityTest {
                 .andExpect(jsonPath("$.insufficientEvidence").value(false))
                 .andExpect(jsonPath("$.suggestHumanHandoff").value(false))
                 .andExpect(jsonPath("$.modelUsed").value("session-identity"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "hola",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.suggestHumanHandoff").value(false))
+                .andExpect(jsonPath("$.modelUsed").value("assistant-guide"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "¿Qué puedes hacer?",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.suggestHumanHandoff").value(false))
+                .andExpect(jsonPath("$.modelUsed").value("assistant-guide"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "gracias",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.suggestHumanHandoff").value(false))
+                .andExpect(jsonPath("$.modelUsed").value("assistant-courtesy"));
     }
 }

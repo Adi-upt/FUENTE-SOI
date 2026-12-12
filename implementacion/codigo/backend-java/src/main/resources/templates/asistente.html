@@ -187,9 +187,15 @@
 
       let citations = '';
       if (Array.isArray(data.citations)) {
-        citations = data.citations.map((c, idx) =>
-          `<div class="citation-box">[${idx + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page}</div>`
-        ).join('');
+        citations = data.citations.map((c, idx) => {
+          const pageNum = Math.max(1, Number(c.page) || 1);
+          const label = `[${idx + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${pageNum}`;
+          if (!c.documentId) {
+            return `<div class="citation-box">${label}</div>`;
+          }
+          const href = `/api/public/documents/${encodeURIComponent(c.documentId)}/file#page=${pageNum}`;
+          return `<a class="citation-box d-block text-decoration-none text-dark" href="${href}" target="_blank" rel="noopener noreferrer">${label} &mdash; Abrir PDF &#8599;</a>`;
+        }).join('');
       }
 
       let handoff = '';

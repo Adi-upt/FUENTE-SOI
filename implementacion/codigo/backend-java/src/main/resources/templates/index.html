@@ -241,10 +241,16 @@
       }
       if (Array.isArray(data.citations) && data.citations.length > 0) {
         data.citations.forEach((c, idx) => {
-          const div = document.createElement('div');
-          div.className = 'citation-box';
-          div.textContent = `[${idx + 1}] ${c.title} · Pág. ${c.page} (score ${c.score})`;
-          heroCitations.appendChild(div);
+          const pageNum = Math.max(1, Number(c.page) || 1);
+          const el = c.documentId ? document.createElement('a') : document.createElement('div');
+          el.className = 'citation-box d-block text-decoration-none text-dark';
+          if (c.documentId) {
+            el.href = `/api/public/documents/${encodeURIComponent(c.documentId)}/file#page=${pageNum}`;
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
+          }
+          el.textContent = `[${idx + 1}] ${c.title} · Pág. ${pageNum} (score ${c.score})${c.documentId ? ' — Abrir PDF ↗' : ''}`;
+          heroCitations.appendChild(el);
         });
       }
     } catch (err) {

@@ -297,7 +297,14 @@
       let citationsHtml = '';
       if (Array.isArray(data.citations)) {
         data.citations.forEach((c, i) => {
-          citationsHtml += `<div class="citation-box">[${i + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${c.page}</div>`;
+          const pageNum = Math.max(1, Number(c.page) || 1);
+          const label = `[${i + 1}] ${SeveraChatUi.escapeHtml(c.title)} &middot; Pág. ${pageNum}`;
+          if (!c.documentId) {
+            citationsHtml += `<div class="citation-box">${label}</div>`;
+          } else {
+            const href = `/api/public/documents/${encodeURIComponent(c.documentId)}/file#page=${pageNum}`;
+            citationsHtml += `<a class="citation-box d-block text-decoration-none text-dark" href="${href}" target="_blank" rel="noopener noreferrer">${label} &mdash; Abrir PDF &#8599;</a>`;
+          }
         });
       }
 
