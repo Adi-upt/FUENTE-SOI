@@ -1,0 +1,246 @@
+:root {
+  --bg-page: #f5f5f2;
+  --bg-card: #ffffff;
+  --bg-muted: #f0f0ec;
+  --border-soft: #d6d6d2;
+  --ink-primary: #18181b;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+}
+
+body.figma-body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.topbar-dark {
+  background-color: var(--ink-primary);
+  color: #e4e4e7;
+  font-size: 0.78rem;
+  padding: 6px 0;
+}
+
+.main-navbar {
+  background-color: var(--bg-page);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.logo-box {
+  border: 1px dashed #a1a1aa;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f4f4f0,
+    #f4f4f0 6px,
+    #ebebeb 6px,
+    #ebebeb 12px
+  );
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--ink-secondary);
+  border-radius: 6px;
+}
+
+.figma-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+
+.btn-figma-dark {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+  border: 1px solid var(--ink-primary);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-figma-dark:hover {
+  background-color: #27272a;
+  color: #ffffff;
+}
+
+.btn-figma-outline {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-figma-outline:hover {
+  background-color: var(--bg-muted);
+  color: var(--ink-primary);
+}
+
+.chip-btn {
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.84rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  background-color: #ecece7;
+}
+
+.pill-online {
+  background-color: #dcfce7;
+  color: #166534;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.pill-blue {
+  background-color: #dbeafe;
+  color: #1e40af;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.pill-orange {
+  background-color: #ffedd5;
+  color: #9a3412;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.pill-amber {
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.pill-gray {
+  background-color: #e4e4e7;
+  color: #3f3f46;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.sidebar-nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  text-decoration: none;
+}
+
+.sidebar-nav-btn.active {
+  background-color: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #ffffff;
+}
+
+.chat-bubble-user {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  max-width: 85%;
+  margin-left: auto;
+}
+
+.chat-bubble-bot {
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+
+.citation-box {
+  background-color: #ededeb;
+  border: 1px dashed #a1a1aa;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: #3f3f46;
+  margin-top: 6px;
+}
+
+.handoff-box {
+  border: 1px dashed #a1a1aa;
+  background-color: #fafaf8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+
+.floating-assistant {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 310px;
+  z-index: 1050;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border-soft);
+}
+
+.calendar-cell {
+  min-height: 76px;
+  border-right: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 6px;
+  background: #ffffff;
+  font-size: 0.78rem;
+}
+
+.calendar-cell.muted {
+  background: #efefec;
+  color: var(--ink-muted);
+}
+
+.calendar-cell.today {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: -2px;
+}
+
+.highlight-col {
+  background-color: #ffedd5 !important;
+}
+
+.trace-step-card {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: #ffffff;
+  margin-bottom: 8px;
+}
+
+.footer-dark {
+  background-color: var(--ink-primary);
+  color: #e4e4e7;
+  font-size: 0.82rem;
+}

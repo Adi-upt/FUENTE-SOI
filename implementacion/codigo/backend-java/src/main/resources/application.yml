@@ -1,0 +1,30 @@
+server:
+  address: ${SERVER_BIND_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: severa-rag-backend
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+
+app:
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:AdminSevera2026!}
+  student:
+    username: ${APP_STUDENT_USERNAME:estudiante}
+    password: ${APP_STUDENT_PASSWORD:Estudiante2026!}
+  storage:
+    dir: ${APP_STORAGE_DIR:./storage}
+  ai:
+    base-url: ${AI_ENGINE_URL:http://127.0.0.1:8000}
+    api-key: ${AI_ENGINE_API_KEY:}
+    connect-timeout-ms: ${AI_CONNECT_TIMEOUT_MS:3000}
+    health-timeout-ms: ${AI_HEALTH_TIMEOUT_MS:5000}
+    query-timeout-ms: ${AI_QUERY_TIMEOUT_MS:55000}
+  documents:
+    max-size-bytes: 15728640

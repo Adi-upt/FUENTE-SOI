@@ -1,0 +1,36 @@
+# Java / Maven
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Python
+**/__pycache__/
+**/.venv/
+*.pyc
+*.pyo
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Runtime Data, Logs & Models
+**/data/
+**/storage/
+**/logs/
+**/backups/
+**/*.gguf
+**/metadata.json
+**/index.faiss
+**/chunks.jsonl
+**/vectors.npy
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

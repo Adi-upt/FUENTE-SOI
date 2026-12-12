@@ -1,0 +1,4 @@
+# Dependencias opcionales para embeddings densos y FAISS en MATTEOXPC (CPU/GPU)
+-r requirements.txt
+faiss-cpu>=1.9.0
+sentence-transformers>=3.3.0

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Académico — Universidad Privada de Tacna</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link th:href="@{/css/figma-theme.css}" rel="stylesheet" />
+</head>
+<body class="figma-body">
+
+<header class="main-navbar py-2 px-3 bg-white">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <a href="/" class="logo-box text-decoration-none">UPT</a>
+      <span class="fw-bold">Sistema académico</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="small text-secondary" th:text="${studentName + ' · ' + username}">Estudiante UPT</span>
+      <a th:if="${isAdmin}" href="/admin" class="btn btn-figma-outline btn-sm">Admin PDF</a>
+      <form th:action="@{/logout}" method="post" class="d-inline">
+        <button type="submit" class="btn btn-figma-outline btn-sm">Salir</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div class="container-fluid py-3 px-3">
+  <div class="row g-3">
+    <!-- Left Navigation (Figma 3-6) -->
+    <aside class="col-lg-2 col-md-3">
+      <button type="button" class="sidebar-nav-btn active" data-tab="tab-inicio">Inicio</button>
+      <button type="button" class="sidebar-nav-btn" data-tab="tab-horario">Mi horario</button>
+      <button type="button" class="sidebar-nav-btn" data-tab="tab-tramites">Trámites</button>
+      <button type="button" class="sidebar-nav-btn" data-tab="tab-calendario">Calendario</button>
+      <hr class="my-3" />
+      <a href="/asistente" class="sidebar-nav-btn">Vista Demo Asistente &rarr;</a>
+    </aside>
+
+    <!-- Center Content (Figma 3, 4, 5, 6) -->
+    <section class="col-lg-6 col-md-9">
+      <!-- TAB: INICIO (Figma Page 3) -->
+      <div id="tab-inicio" class="tab-panel">
+        <h1 class="h4 fw-bold mb-3" th:text="'Hola, ' + ${username}">Hola, estudiante</h1>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="figma-card p-3 h-100">
+              <h2 class="h6 fw-bold mb-2">Clases de hoy / mañana</h2>
+              <div th:each="item : ${tomorrowSchedule}" class="py-2 border-bottom small">
+                <span class="fw-semibold" th:text="${item.timeRange}">08:00</span> &middot;
+                <span th:text="${item.course}">Curso</span> &middot;
+                <span class="text-muted" th:text="${item.room}">Aula</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="figma-card p-3 h-100">
+              <h2 class="h6 fw-bold mb-2">Trámites en curso</h2>
+              <div th:each="trm : ${tramites}" class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                <span th:text="${trm.name}">Constancia</span>
+                <span th:classappend="${trm.status == 'Aprobado' ? 'pill-online' : 'pill-amber'}"
+                      th:text="${trm.status}">En revisión</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figma-card p-3">
+          <h2 class="h6 fw-bold mb-2">Próximas fechas</h2>
+          <div th:each="ev : ${calendarEvents}" class="py-1 small">
+            <strong th:text="${ev.date}">Fecha</strong> &middot; <span th:text="${ev.title}">Evento</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: MI HORARIO (Figma Page 4) -->
+      <div id="tab-horario" class="tab-panel d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h1 class="h4 fw-bold mb-0">Mi horario &middot; 2026-II</h1>
+          <span class="pill-gray">Datos del sistema académico &bull; el asistente solo los lee</span>
+        </div>
+        <div class="figma-card p-3">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0 small">
+              <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Lun</th>
+                <th>Mar</th>
+                <th class="highlight-col">Mié (mañana)</th>
+                <th>Jue</th>
+                <th>Vie</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td class="fw-semibold">08:00–10:00</td>
+                <td>Ingeniería de Software II &middot; Lab-301</td>
+                <td></td>
+                <td class="highlight-col fw-semibold">Sistemas Operativos I &middot; Lab-402</td>
+                <td>Sistemas Operativos I (Práctica) &middot; Lab-402</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="fw-semibold">10:00–12:00</td>
+                <td></td>
+                <td>Redes y Comunicaciones &middot; Aula-204</td>
+                <td class="highlight-col fw-semibold">Arquitectura de Computadoras &middot; Aula-105</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="fw-semibold">14:00–16:00</td>
+                <td></td>
+                <td></td>
+                <td class="highlight-col"></td>
+                <td></td>
+                <td>Gestión de Proyectos TI &middot; Aula-302</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CALENDARIO (Figma Page 5) -->
+      <div id="tab-calendario" class="tab-panel d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h1 class="h4 fw-bold mb-0">Calendario académico &middot; 2026-II</h1>
+          <span class="pill-gray">Diciembre 2026</span>
+        </div>
+        <div class="figma-card p-3">
+          <div class="calendar-grid text-center fw-semibold bg-light" style="min-height:auto;">
+            <div class="p-1 border-end">Lun</div><div class="p-1 border-end">Mar</div><div class="p-1 border-end">Mié</div>
+            <div class="p-1 border-end">Jue</div><div class="p-1 border-end">Vie</div><div class="p-1 border-end">Sáb</div><div class="p-1">Dom</div>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-cell muted">30</div>
+            <div class="calendar-cell">1</div><div class="calendar-cell">2</div><div class="calendar-cell">3</div>
+            <div class="calendar-cell">4</div><div class="calendar-cell">5</div><div class="calendar-cell">6</div>
+            <div class="calendar-cell">7</div><div class="calendar-cell">8</div><div class="calendar-cell">9</div>
+            <div class="calendar-cell today"><strong>10</strong><div><span class="pill-online d-inline-block mt-1">Hoy</span></div></div>
+            <div class="calendar-cell">11</div><div class="calendar-cell">12</div><div class="calendar-cell">13</div>
+            <div class="calendar-cell">14</div><div class="calendar-cell">15</div>
+            <div class="calendar-cell">16<div><span class="pill-amber d-inline-block mt-1">Expo Unidad III</span></div></div>
+            <div class="calendar-cell">17</div><div class="calendar-cell">18</div><div class="calendar-cell">19</div>
+            <div class="calendar-cell">20<div><span class="pill-amber d-inline-block mt-1">Fecha límite retiro</span></div></div>
+            <div class="calendar-cell">21</div><div class="calendar-cell">22</div><div class="calendar-cell">23</div>
+            <div class="calendar-cell">24</div><div class="calendar-cell">25</div><div class="calendar-cell">26</div>
+            <div class="calendar-cell">27<div><span class="pill-amber d-inline-block mt-1">Cierre actas</span></div></div>
+            <div class="calendar-cell">28</div><div class="calendar-cell">29</div><div class="calendar-cell">30</div>
+            <div class="calendar-cell">31</div>
+            <div class="calendar-cell muted">1</div><div class="calendar-cell muted">2</div><div class="calendar-cell muted">3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: TRÁMITES (Figma Page 6) -->
+      <div id="tab-tramites" class="tab-panel d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h1 class="h4 fw-bold mb-0">Mis trámites</h1>
+          <button type="button" id="btnQuickTicket" class="btn btn-figma-dark btn-sm px-3">Nuevo trámite</button>
+        </div>
+        <div class="figma-card p-3 mb-3">
+          <table class="table align-middle mb-0 small">
+            <thead>
+            <tr>
+              <th>Código</th>
+              <th>Trámite</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="trm : ${tramites}">
+              <td class="fw-semibold" th:text="${trm.code}">TRM-2026-014</td>
+              <td th:text="${trm.name}">Constancia</td>
+              <td>
+                <span th:classappend="${trm.status == 'Aprobado' ? 'pill-online' : 'pill-amber'}"
+                      th:text="${trm.status}">En revisión</span>
+              </td>
+              <td th:text="${trm.date}">04/12/2026</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="figma-card p-3">
+          <h2 class="h6 fw-bold mb-2">Solicitudes de atención derivadas</h2>
+          <div id="ticketsContainer" class="small">
+            <div th:if="${#lists.isEmpty(tickets)}" class="text-muted">Sin solicitudes registradas todavía.</div>
+            <div th:each="tk : ${tickets}" class="py-2 border-bottom">
+              <strong th:text="${tk.ticketId + ' · ' + tk.subject}">SOL</strong>
+              <span class="pill-online ms-2" th:text="${tk.status}">Registrado</span>
+              <div class="text-secondary" th:text="${tk.summary}">Resumen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Assistant Panel (Figma Pages 3-6) -->
+    <aside class="col-lg-4">
+      <div class="figma-card p-3 d-flex flex-column" style="height: 82vh;">
+        <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <strong>Asistente</strong>
+            <span class="pill-online">En línea</span>
+          </div>
+          <a href="/asistente" class="small text-decoration-none">Expandir</a>
+        </div>
+
+        <div id="portalChatMessages" class="flex-grow-1 overflow-auto pe-1 d-flex flex-column gap-2">
+          <div class="chat-bubble-bot">
+            Hola, soy el asistente de la <strong>Universidad Privada de Tacna</strong>.
+            Respondo con documentos oficiales y puedo consultar en solo lectura tu horario y tus trámites.
+          </div>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Qué clases tengo mañana?</button>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Cómo va mi trámite TRM-2026-014?</button>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Cuándo es la fecha límite para retirarme de un curso?</button>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">Quiero hablar con una persona.</button>
+        </div>
+
+        <form id="portalChatForm" class="d-flex gap-2 pt-2 border-top mt-2">
+          <input id="portalChatInput" type="text" class="form-control form-control-sm" placeholder="Escribe tu consulta..." required />
+          <button type="submit" class="btn btn-figma-dark btn-sm px-3">Enviar</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.sidebar-nav-btn[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sidebar-nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('d-none'));
+      document.getElementById(target).classList.remove('d-none');
+    });
+  });
+
+  const messagesBox = document.getElementById('portalChatMessages');
+  const chatForm = document.getElementById('portalChatForm');
+  const chatInput = document.getElementById('portalChatInput');
+
+  document.querySelectorAll('.prompt-suggest').forEach(b => {
+    b.addEventListener('click', () => {
+      chatInput.value = b.textContent;
+      chatForm.dispatchEvent(new Event('submit'));
+    });
+  });
+
+  document.getElementById('btnQuickTicket').addEventListener('click', () => {
+    chatInput.value = 'Quiero hablar con una persona sobre un nuevo trámite.';
+    chatForm.dispatchEvent(new Event('submit'));
+  });
+
+  async function sendChat(question) {
+    const userDiv = document.createElement('div');
+    userDiv.className = 'chat-bubble-user';
+    userDiv.textContent = question;
+    messagesBox.appendChild(userDiv);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+
+    try {
+      const resp = await fetch('/api/chat/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, topK: 4 })
+      });
+      const data = await resp.json();
+      const botDiv = document.createElement('div');
+      botDiv.className = 'chat-bubble-bot';
+
+      let tagsHtml = '';
+      if (data.mcpData) {
+        tagsHtml += `<span class="pill-orange me-1">${data.mcpData.toolName}</span>`;
+      }
+      if (Array.isArray(data.citations) && data.citations.length > 0) {
+        tagsHtml += `<span class="pill-blue me-1">Documentos</span>`;
+      }
+      if (data.insufficientEvidence) {
+        tagsHtml += `<span class="pill-amber">Sin sustento suficiente</span>`;
+      }
+
+      let citationsHtml = '';
+      if (Array.isArray(data.citations)) {
+        data.citations.forEach((c, i) => {
+          citationsHtml += `<div class="citation-box">[${i + 1}] ${c.title} &middot; Pág. ${c.page}</div>`;
+        });
+      }
+
+      let handoffHtml = '';
+      if (data.suggestHumanHandoff) {
+        handoffHtml = `
+          <div class="handoff-box">
+            <span class="pill-orange mb-1 d-inline-block">Solicitud de atención &middot; requiere confirmación</span>
+            <div class="small"><strong>Asunto:</strong> ${question.slice(0, 60)}</div>
+            <div class="d-flex gap-2 mt-2">
+              <button type="button" class="btn btn-figma-dark btn-sm btn-confirm-ticket">Confirmar</button>
+              <button type="button" class="btn btn-figma-outline btn-sm btn-cancel-ticket">Cancelar</button>
+            </div>
+          </div>`;
+      }
+
+      botDiv.innerHTML = `
+        <div class="mb-1">${tagsHtml}</div>
+        <div style="white-space: pre-wrap;">${data.answer || data.message || 'Error'}</div>
+        ${citationsHtml}
+        ${handoffHtml}
+        <div class="d-flex gap-2 mt-2">
+          <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="true">Útil</button>
+          <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="false">No útil</button>
+        </div>`;
+
+      messagesBox.appendChild(botDiv);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+
+      botDiv.querySelectorAll('.btn-fb').forEach(fb => {
+        fb.addEventListener('click', async () => {
+          await fetch('/api/chat/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ helpful: fb.getAttribute('data-helpful') === 'true', question })
+          });
+          fb.textContent = fb.getAttribute('data-helpful') === 'true' ? 'Útil ✓' : 'Registrado';
+        });
+      });
+
+      const confirmBtn = botDiv.querySelector('.btn-confirm-ticket');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', async () => {
+          const tResp = await fetch('/api/tickets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              subject: question.slice(0, 80),
+              category: 'Trámites',
+              summary: data.answer || question
+            })
+          });
+          if (tResp.ok) {
+            const ticket = await tResp.json();
+            confirmBtn.closest('.handoff-box').innerHTML =
+              `<span class="pill-online">Solicitud registrada: ${ticket.ticketId}</span>`;
+          }
+        });
+        botDiv.querySelector('.btn-cancel-ticket').addEventListener('click', () => {
+          confirmBtn.closest('.handoff-box').remove();
+        });
+      }
+    } catch (err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'chat-bubble-bot text-danger';
+      errDiv.textContent = 'Error de conexión con el servidor.';
+      messagesBox.appendChild(errDiv);
+    }
+  }
+
+  chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = chatInput.value.trim();
+    if (!q) return;
+    chatInput.value = '';
+    await sendChat(q);
+  });
+</script>
+</body>
+</html>
