@@ -132,16 +132,30 @@ public class LocalMcpServer {
             long errors = docs.stream().filter(d -> d.getStatus() == DocumentStatus.ERROR).count();
             int chunks = docs.stream().filter(Document::isActive).mapToInt(Document::getChunkCount).sum();
 
+            List<String> activeTitles = docs.stream()
+                    .filter(Document::isActive)
+                    .map(Document::getTitle)
+                    .sorted(String::compareToIgnoreCase)
+                    .toList();
+
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("pending", pending);
             data.put("processed", processed);
             data.put("errors", errors);
             data.put("activeChunks", chunks);
+            data.put("activeDocuments", activeTitles);
             data.put("checkedAt", Instant.now().toString());
+
+            String summaryTitles = activeTitles.isEmpty()
+                    ? "Ningún manual PDF indexado todavía."
+                    : "Manuales vigentes (" + activeTitles.size() + "): "
+                    + activeTitles.stream().limit(8).collect(java.util.stream.Collectors.joining("; "))
+                    + (activeTitles.size() > 8 ? " (y " + (activeTitles.size() - 8) + " más)." : ".");
 
             return Map.of(
                     "content", List.of(Map.of("type", "text", "text",
-                            "Índice documental: " + processed + " procesados, " + pending + " pendientes, " + errors + " con error.")),
+                            "Índice documental: " + processed + " procesados, " + pending + " pendientes, "
+                                    + errors + " con error. " + summaryTitles)),
                     "structuredContent", data,
                     "isError", false
             );

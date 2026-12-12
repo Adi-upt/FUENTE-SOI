@@ -41,6 +41,15 @@ class GenerationOutcome:
 
 
 def build_user_prompt(question: str, evidence: List[ScoredChunk], mcp_context: Optional[dict]) -> str:
+    if mcp_context and not evidence:
+        mcp_text = json.dumps(mcp_context, ensure_ascii=False)
+        return (
+            f"Pregunta del usuario:\n{question}\n\n"
+            f"Datos de herramientas MCP autorizadas (solo lectura):\n{mcp_text}\n\n"
+            "Responde en español claro usando ÚNICAMENTE los datos MCP autorizados anteriores. "
+            "No agregues citas numéricas como [1] ni menciones manuales PDF externos."
+        )
+
     blocks = []
     for idx, item in enumerate(evidence, start=1):
         c = item.chunk
@@ -77,17 +86,32 @@ def postprocess_llm_output(raw_text: str, evidence: List[ScoredChunk], model_use
             model_used=model_used,
         )
 
+    if not evidence:
+        cleaned = re.sub(r"\s*【\d+(?:†[^】]*)?】", "", raw_text)
+        cleaned = re.sub(r"\s*\[\d+\]", "", cleaned).strip()
+        return GenerationOutcome(
+            answer=cleaned,
+            insufficient_evidence=False,
+            citation_ids=[],
+            model_used=model_used,
+        )
+
     referenced_indices = {
         int(m.group(1) or m.group(2))
         for m in re.finditer(r"(?:\[(\d+)\]|【(\d+)(?:†[^】]*)?】)", raw_text)
         if 1 <= int(m.group(1) or m.group(2)) <= len(evidence)
     }
-    if not referenced_indices and evidence:
+    if not referenced_indices:
         referenced_indices = {1}
 
+    normalized_text = re.sub(
+        r"【(\d+)(?:†[^】]*)?】",
+        lambda m: f"[{m.group(1)}]",
+        raw_text,
+    )
     citation_ids = [evidence[i - 1].chunk.chunk_id for i in sorted(referenced_indices)]
     return GenerationOutcome(
-        answer=raw_text,
+        answer=normalized_text,
         insufficient_evidence=False,
         citation_ids=citation_ids,
         model_used=model_used,

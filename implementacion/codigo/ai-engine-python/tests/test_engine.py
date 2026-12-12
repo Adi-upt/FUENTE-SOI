@@ -208,6 +208,43 @@ class TestProjectSeveraEngine(unittest.TestCase):
         outcome = postprocess_llm_output("El código es LLM01:2025【2†L1-L3】.", fake_evidence, "openai/gpt-oss-120b")
         self.assertFalse(outcome.insufficient_evidence)
         self.assertEqual(outcome.citation_ids, ["c2"])
+        self.assertIn("[2]", outcome.answer)
+
+    def test_06_mcp_context_skips_unrelated_pdf_citations(self) -> None:
+        from app.llm_client import postprocess_llm_output
+
+        pdf_debian = build_minimal_pdf("Debian Administrator Handbook page 313 package management apt.")
+        sha = hashlib.sha256(pdf_debian).hexdigest()
+        self.client.post(
+            "/api/v1/documents/index",
+            files={"file": ("debian.pdf", pdf_debian, "application/pdf")},
+            data={"documentId": "doc-debian", "version": "1", "title": "DOC-17 Debian", "sha256": sha},
+            headers=self.headers,
+        )
+
+        q_resp = self.client.post(
+            "/api/v1/query",
+            json={
+                "question": "¿Qué clases tengo mañana?",
+                "activeDocuments": [{"documentId": "doc-debian", "version": 1}],
+                "topK": 4,
+                "mcpContext": {
+                    "toolName": "getStudentSchedule",
+                    "summary": "Mañana tienes Sistemas Operativos I (08:00-10:00, Lab-402).",
+                    "data": {"tomorrowClasses": [{"course": "Sistemas Operativos I"}]},
+                },
+            },
+            headers=self.headers,
+        )
+        self.assertEqual(q_resp.status_code, 200, q_resp.text)
+        body = q_resp.json()
+        self.assertFalse(body["insufficientEvidence"])
+        self.assertEqual(body["citations"], [])
+
+        cleaned = postprocess_llm_output("Tu trámite está en revisión【1】 [5].", [], "openai/gpt-oss-120b")
+        self.assertEqual(cleaned.citation_ids, [])
+        self.assertNotIn("【", cleaned.answer)
+        self.assertNotIn("[5]", cleaned.answer)
 
 
 if __name__ == "__main__":

@@ -120,8 +120,13 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             if payload.activeDocuments is not None
             else None
         )
-        scored = store.search(payload.question, active_documents=active_refs, top_k=payload.topK)
-        retrieval_ms = int((time.perf_counter() - t0) * 1000)
+        if payload.mcpContext is not None:
+            scored = []
+            retrieval_ms = 0
+        else:
+            search_query = llm_client.expand_query_for_retrieval(payload.question)
+            scored = store.search(search_query, active_documents=active_refs, top_k=payload.topK)
+            retrieval_ms = int((time.perf_counter() - t0) * 1000)
 
         t1 = time.perf_counter()
         try:

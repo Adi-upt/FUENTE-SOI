@@ -142,5 +142,26 @@ class McpSecurityTest {
                 .andExpect(jsonPath("$.insufficientEvidence").value(true))
                 .andExpect(jsonPath("$.modelUsed").value("none"))
                 .andExpect(jsonPath("$.mcpData").doesNotExist());
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "Dame los PDF más importantes",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.mcpData.toolName").value("getDocumentIndexStatus"));
+
+        mockMvc.perform(post("/api/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "question", "No sé cómo pedir mi constancia. Quiero hablar con una persona.",
+                                "topK", 4
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insufficientEvidence").value(false))
+                .andExpect(jsonPath("$.suggestHumanHandoff").value(true))
+                .andExpect(jsonPath("$.modelUsed").value("human-handoff"));
     }
 }

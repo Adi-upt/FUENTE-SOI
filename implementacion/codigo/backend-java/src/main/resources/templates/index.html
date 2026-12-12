@@ -41,22 +41,25 @@
   <section class="row align-items-center g-4 mb-5">
     <div class="col-lg-6">
       <h1 class="display-6 fw-bold mb-3" style="line-height: 1.15;">
-        ¿Dudas sobre matrícula, trámites o becas?
+        ¿Dudas sobre manuales técnicos, redes o tus servicios UPT?
       </h1>
       <p class="text-secondary mb-4">
-        Pregunta al asistente y recibe una respuesta basada en documentos oficiales vigentes, con la fuente y página citada.
+        Consulta documentación oficial vigente (NIST, RFC, Linux, Spring Boot, WireGuard y OWASP) con página exacta citada,
+        abstención controlada y datos académicos vía MCP.
       </p>
 
       <form id="heroSearchForm" class="d-flex gap-2 mb-3">
         <input id="heroQuestion" type="text" class="form-control bg-white border"
-               placeholder="Escribe tu consulta..." required />
+               placeholder="Ej.: ¿Qué propiedad cambia el puerto HTTP en Spring Boot?" required />
         <button type="submit" class="btn btn-figma-dark px-4">Preguntar</button>
       </form>
 
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="chip-btn" data-q="¿Cómo solicito mi matrícula o retiro de curso?">Matrícula</button>
-        <button type="button" class="chip-btn" data-q="¿Cómo solicito una constancia de estudios?">Constancias</button>
-        <button type="button" class="chip-btn" data-q="¿Cuáles son los requisitos de becas y beneficios?">Becas</button>
+        <button type="button" class="chip-btn" data-q="¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?">WireGuard UDP</button>
+        <button type="button" class="chip-btn" data-q="¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?">Puerto Spring Boot</button>
+        <button type="button" class="chip-btn" data-q="¿Qué tipos de respaldo de servidor recomienda la guía de seguridad general de servidores?">Respaldos NIST</button>
+        <button type="button" class="chip-btn" data-q="¿Qué manuales PDF hay cargados en el catálogo?">Manuales (MCP)</button>
+        <button type="button" class="chip-btn" data-q="¿Cuál es el calendario académico vigente?">Calendario (MCP)</button>
         <a href="/portal" class="chip-btn text-decoration-none">Mi horario</a>
       </div>
 
@@ -66,7 +69,7 @@
           <span class="small fw-semibold">Respuesta del Asistente</span>
           <a href="/asistente" class="small text-decoration-none">Ver traza completa &rarr;</a>
         </div>
-        <div id="heroAnswerText" class="small text-dark" style="white-space: pre-wrap;"></div>
+        <div id="heroAnswerText" class="small text-dark"></div>
         <div id="heroCitations" class="mt-2"></div>
       </div>
     </div>
@@ -98,35 +101,35 @@
     </div>
   </section>
 
-  <!-- 4 Cards -->
+  <!-- 4 Cards interactivas -->
   <section id="accesos" class="row g-3 mb-5">
     <div class="col-md-3 col-sm-6">
-      <div class="figma-card p-3 h-100">
+      <a href="#documentos" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
         <span class="pill-gray d-inline-block mb-2">PDF</span>
-        <h2 class="h6 fw-bold">Matrícula</h2>
-        <p class="small text-secondary mb-0">Requisitos, fechas de inscripción y retiro de cursos 2026-II.</p>
-      </div>
+        <h2 class="h6 fw-bold">Manuales técnicos</h2>
+        <p class="small text-secondary mb-0">20 manuales oficiales vigentes con cita por página y búsqueda híbrida.</p>
+      </a>
     </div>
     <div class="col-md-3 col-sm-6">
-      <div class="figma-card p-3 h-100">
-        <span class="pill-blue d-inline-block mb-2">MCP</span>
-        <h2 class="h6 fw-bold">Trámites y constancias</h2>
-        <p class="small text-secondary mb-0">Seguimiento en línea de solicitudes vigentes con tu cuenta.</p>
-      </div>
+      <a href="/asistente" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
+        <span class="pill-blue d-inline-block mb-2">RAG + Traza</span>
+        <h2 class="h6 fw-bold">Asistente y demostración</h2>
+        <p class="small text-secondary mb-0">Prueba consultas libres, abstención segura y traza paso a paso.</p>
+      </a>
     </div>
     <div class="col-md-3 col-sm-6">
-      <div class="figma-card p-3 h-100">
+      <a href="/portal" class="figma-card p-3 h-100 d-block text-decoration-none text-dark">
+        <span class="pill-online d-inline-block mb-2">MCP</span>
+        <h2 class="h6 fw-bold">Mi horario y trámites</h2>
+        <p class="small text-secondary mb-0">Seguimiento en línea con sesión institucional bajo lectura segura.</p>
+      </a>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <button type="button" id="cardCalendarAction" class="figma-card p-3 h-100 w-100 text-start">
         <span class="pill-amber d-inline-block mb-2">2026-II</span>
         <h2 class="h6 fw-bold">Calendario académico</h2>
-        <p class="small text-secondary mb-0">Evaluaciones, sustentaciones y cierre oficial de actas.</p>
-      </div>
-    </div>
-    <div class="col-md-3 col-sm-6">
-      <div class="figma-card p-3 h-100">
-        <span class="pill-online d-inline-block mb-2">Reglamento</span>
-        <h2 class="h6 fw-bold">Becas y beneficios</h2>
-        <p class="small text-secondary mb-0">Normativa vigente y procedimientos de renovación académica.</p>
-      </div>
+        <p class="small text-secondary mb-0">Consulta al instante fechas clave y cierre oficial de actas.</p>
+      </button>
     </div>
   </section>
 
@@ -145,7 +148,10 @@
     <div id="documentos" class="col-lg-6">
       <div class="figma-card p-4 h-100">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-bold mb-0">Documentos oficiales vigentes</h2>
+          <div class="d-flex align-items-center gap-2">
+            <h2 class="h5 fw-bold mb-0">Documentos oficiales vigentes</h2>
+            <span class="pill-gray" th:text="${#lists.size(activeDocuments) + ' vigentes'}">0 vigentes</span>
+          </div>
           <a href="/admin" class="small text-decoration-none">Gestionar PDFs</a>
         </div>
 
@@ -153,13 +159,15 @@
           Aún no hay PDFs cargados en el servidor. Ingresa al panel <strong>Admin PDF</strong> para subir los documentos vigentes.
         </div>
 
-        <div th:each="doc : ${activeDocuments}" class="d-flex justify-content-between align-items-center py-2 border-bottom">
-          <div>
-            <div class="fw-semibold small" th:text="${doc.title}">Reglamento Académico</div>
-            <div class="text-muted" style="font-size: 0.75rem;" th:text="${doc.originalName}">reglamento.pdf</div>
+        <div style="max-height: 360px; overflow-y: auto;" class="pe-1">
+          <div th:each="doc : ${activeDocuments}" class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div class="pe-2">
+              <div class="fw-semibold small" th:text="${doc.title}">Reglamento Académico</div>
+              <div class="text-muted" style="font-size: 0.75rem;" th:text="${doc.originalName}">reglamento.pdf</div>
+            </div>
+            <a th:href="@{'/api/public/documents/' + ${doc.documentId} + '/file'}" target="_blank"
+               class="pill-gray text-decoration-none flex-shrink-0">PDF &middot; vigente</a>
           </div>
-          <a th:href="@{'/api/public/documents/' + ${doc.documentId} + '/file'}" target="_blank"
-             class="pill-gray text-decoration-none">PDF &middot; vigente</a>
         </div>
       </div>
     </div>
@@ -192,6 +200,7 @@
   </div>
 </footer>
 
+<script th:src="@{/js/chat-ui.js}"></script>
 <script>
   const heroForm = document.getElementById('heroSearchForm');
   const heroQuestion = document.getElementById('heroQuestion');
@@ -204,6 +213,12 @@
       heroQuestion.value = btn.getAttribute('data-q');
       heroForm.dispatchEvent(new Event('submit'));
     });
+  });
+
+  document.getElementById('cardCalendarAction').addEventListener('click', () => {
+    heroQuestion.value = '¿Cuál es el calendario académico vigente?';
+    heroForm.dispatchEvent(new Event('submit'));
+    heroQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   document.getElementById('closeFloat').addEventListener('click', () => {
@@ -225,7 +240,13 @@
         body: JSON.stringify({ question: q, topK: 4 })
       });
       const data = await resp.json();
-      heroAnswerText.textContent = data.answer || data.message || 'Sin respuesta.';
+      heroAnswerText.innerHTML = SeveraChatUi.renderSafeMarkdown(data.answer || data.message || 'Sin respuesta.');
+      if (data.mcpData) {
+        const mcpBadge = document.createElement('span');
+        mcpBadge.className = 'pill-orange me-1 mb-2 d-inline-block';
+        mcpBadge.textContent = `MCP · ${data.mcpData.toolName}`;
+        heroCitations.appendChild(mcpBadge);
+      }
       if (Array.isArray(data.citations) && data.citations.length > 0) {
         data.citations.forEach((c, idx) => {
           const div = document.createElement('div');

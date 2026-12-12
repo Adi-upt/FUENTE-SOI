@@ -30,6 +30,16 @@ public abstract class AbstractRagQueryTemplate {
 
         List<Document> activeDocs = loadActiveDocuments();
 
+        if (asksForHuman) {
+            List<TraceStep> handoffSteps = buildTraceSteps(activeDocs.size(), null, false, false, true);
+            recordAudit(actor, "HUMAN_HANDOFF_SUGGESTED", "direct_request");
+            return new QueryResult(
+                    "Con gusto puedo derivarte con un asesor de la Universidad Privada de Tacna. "
+                            + "Confirma la solicitud de atención abajo para registrar tu caso.",
+                    false, List.of(), null, "human-handoff", 0, 0, "none", handoffSteps, true
+            );
+        }
+
         if ((asksAboutSchedule(qLower) || asksAboutTramites(qLower)) && !authenticated) {
             List<TraceStep> authBlockedSteps = buildTraceSteps(activeDocs.size(), null, false, true, false);
             return new QueryResult(
@@ -118,7 +128,7 @@ public abstract class AbstractRagQueryTemplate {
         return q.contains("trámite") || q.contains("tramite") || q.contains("mi constancia") || q.contains("mi beca") || q.contains("trm-");
     }
 
-    private static boolean wantsHumanHandoff(String q) {
+    protected static boolean wantsHumanHandoff(String q) {
         return q.contains("hablar con una persona") || q.contains("atencion humana") || q.contains("atención humana")
                 || q.contains("derivar") || q.contains("asesor");
     }

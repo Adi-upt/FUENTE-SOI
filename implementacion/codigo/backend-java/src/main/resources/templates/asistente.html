@@ -35,10 +35,13 @@
       <div>
         <button id="btnNewChat" type="button" class="btn btn-figma-dark w-100 mb-3">+ Nueva conversación</button>
         <div class="small text-muted fw-bold mb-2">EJEMPLOS RÁPIDOS</div>
-        <button type="button" class="sidebar-nav-btn quick-q">¿Qué clases tengo mañana?</button>
-        <button type="button" class="sidebar-nav-btn quick-q">¿Cuándo es la fecha límite de retiro?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Qué documentos PDF hay cargados en el índice?</button>
         <button type="button" class="sidebar-nav-btn quick-q">¿Cuál es el estado del motor ProjectSevera?</button>
-        <button type="button" class="sidebar-nav-btn quick-q">No sé cómo pedir mi constancia de egresado. Quiero hablar con una persona.</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Cuál es el calendario académico vigente?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">¿Qué clases tengo mañana?</button>
+        <button type="button" class="sidebar-nav-btn quick-q">Quiero hablar con una persona sobre un trámite nuevo.</button>
       </div>
       <div class="small text-muted border-top pt-2">
         Las conversaciones se gestionan localmente con aislamiento por sesión.
@@ -140,6 +143,7 @@
   </div>
 </div>
 
+<script th:src="@{/js/chat-ui.js}"></script>
 <script th:inline="javascript">
   const isAuth = /*[[${isAuthenticated}]]*/ false;
   const demoMessages = document.getElementById('demoMessages');
@@ -223,12 +227,17 @@
 
       bDiv.innerHTML = `
         <div class="mb-1">${badges}</div>
-        <div style="white-space: pre-wrap;">${data.answer || data.message || 'Sin respuesta'}</div>
+        <div>${SeveraChatUi.renderSafeMarkdown(data.answer || data.message || 'Sin respuesta')}</div>
         ${citations}
-        ${handoff}`;
+        ${handoff}
+        <div class="d-flex gap-2 mt-2">
+          <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="true">Útil</button>
+          <button type="button" class="btn btn-figma-outline btn-sm py-0 px-2 btn-fb" data-helpful="false">No útil</button>
+        </div>`;
       demoMessages.appendChild(bDiv);
       demoMessages.scrollTop = demoMessages.scrollHeight;
 
+      SeveraChatUi.wireExclusiveFeedback(bDiv, q);
       renderTrace(data.traceSteps);
 
       const cBtn = bDiv.querySelector('.btn-confirm');

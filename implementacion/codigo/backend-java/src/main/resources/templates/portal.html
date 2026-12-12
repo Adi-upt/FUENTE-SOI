@@ -139,8 +139,8 @@
             <div class="calendar-cell">1</div><div class="calendar-cell">2</div><div class="calendar-cell">3</div>
             <div class="calendar-cell">4</div><div class="calendar-cell">5</div><div class="calendar-cell">6</div>
             <div class="calendar-cell">7</div><div class="calendar-cell">8</div><div class="calendar-cell">9</div>
-            <div class="calendar-cell today"><strong>10</strong><div><span class="pill-online d-inline-block mt-1">Hoy</span></div></div>
-            <div class="calendar-cell">11</div><div class="calendar-cell">12</div><div class="calendar-cell">13</div>
+            <div class="calendar-cell">10</div>
+            <div class="calendar-cell">11</div><div class="calendar-cell today"><strong>12</strong><div><span class="pill-online d-inline-block mt-1">Hoy</span></div></div><div class="calendar-cell">13</div>
             <div class="calendar-cell">14</div><div class="calendar-cell">15</div>
             <div class="calendar-cell">16<div><span class="pill-amber d-inline-block mt-1">Expo Unidad III</span></div></div>
             <div class="calendar-cell">17</div><div class="calendar-cell">18</div><div class="calendar-cell">19</div>
@@ -217,7 +217,8 @@
           </div>
           <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Qué clases tengo mañana?</button>
           <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Cómo va mi trámite TRM-2026-014?</button>
-          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Cuándo es la fecha límite para retirarme de un curso?</button>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Qué documentos PDF hay cargados en el índice?</button>
+          <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">¿Cuál es el calendario académico vigente?</button>
           <button type="button" class="btn btn-figma-outline btn-sm text-start prompt-suggest">Quiero hablar con una persona.</button>
         </div>
 
@@ -230,6 +231,7 @@
   </div>
 </div>
 
+<script th:src="@{/js/chat-ui.js}"></script>
 <script>
   // Tab switching
   document.querySelectorAll('.sidebar-nav-btn[data-tab]').forEach(btn => {
@@ -308,7 +310,7 @@
 
       botDiv.innerHTML = `
         <div class="mb-1">${tagsHtml}</div>
-        <div style="white-space: pre-wrap;">${data.answer || data.message || 'Error'}</div>
+        <div>${SeveraChatUi.renderSafeMarkdown(data.answer || data.message || 'Error')}</div>
         ${citationsHtml}
         ${handoffHtml}
         <div class="d-flex gap-2 mt-2">
@@ -319,16 +321,7 @@
       messagesBox.appendChild(botDiv);
       messagesBox.scrollTop = messagesBox.scrollHeight;
 
-      botDiv.querySelectorAll('.btn-fb').forEach(fb => {
-        fb.addEventListener('click', async () => {
-          await fetch('/api/chat/feedback', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ helpful: fb.getAttribute('data-helpful') === 'true', question })
-          });
-          fb.textContent = fb.getAttribute('data-helpful') === 'true' ? 'Útil ✓' : 'Registrado';
-        });
-      });
+      SeveraChatUi.wireExclusiveFeedback(botDiv, question);
 
       const confirmBtn = botDiv.querySelector('.btn-confirm-ticket');
       if (confirmBtn) {

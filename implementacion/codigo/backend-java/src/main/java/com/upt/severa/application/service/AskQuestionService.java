@@ -75,7 +75,12 @@ public class AskQuestionService extends AbstractRagQueryTemplate implements AskQ
             return mcpToolUseCase.invokeTool("getAcademicCalendar", Map.of(), actor, authenticated);
         }
         if (q.contains("estado del indice") || q.contains("estado del índice") || q.contains("indexacion")
-                || q.contains("indexación") || q.contains("cuantos documentos") || q.contains("cuántos documentos")) {
+                || q.contains("indexación") || q.contains("cuantos documentos") || q.contains("cuántos documentos")
+                || q.contains("que pdf") || q.contains("qué pdf") || q.contains("los pdf")
+                || q.contains("que documentos") || q.contains("qué documentos")
+                || q.contains("documentos cargados") || q.contains("manuales cargados")
+                || q.contains("manuales disponibles") || q.contains("lista de documentos")
+                || q.contains("catalogo") || q.contains("catálogo")) {
             return mcpToolUseCase.invokeTool("getDocumentIndexStatus", Map.of(), actor, authenticated);
         }
         if (q.contains("estado de severa") || q.contains("estado del motor") || q.contains("ai-engine")) {
