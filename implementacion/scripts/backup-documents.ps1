@@ -24,16 +24,16 @@ if ($LASTEXITCODE -ge 8) {
     throw "Robocopy falló con código de salida $LASTEXITCODE"
 }
 
-$manifest = Get-ChildItem -Path $target -Recurse -File | ForEach-Object {
+$manifest = @(Get-ChildItem -Path $target -Recurse -File | ForEach-Object {
     [pscustomobject]@{
         relativePath = $_.FullName.Substring($target.Length + 1)
         sizeBytes    = $_.Length
         sha256       = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash
     }
-}
+})
 
 $manifestPath = Join-Path $target 'backup-manifest.json'
-$manifest | ConvertTo-Json -Depth 3 | Set-Content -Path $manifestPath -Encoding UTF8
+ConvertTo-Json -InputObject $manifest -Depth 3 | Set-Content -Path $manifestPath -Encoding UTF8
 
 # Retención de las últimas N copias exitosas
 $allBackups = Get-ChildItem -Path $BackupRoot -Directory | Sort-Object Name -Descending
