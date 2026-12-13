@@ -35,7 +35,7 @@ Para el detalle completo de ajustes realizados entre Unidad II y producción (mi
 
 ---
 
-## Métricas Verificadas (v1.9 — `39 / 39` en verde · `100%`)
+## Métricas Verificadas (v1.9 — `39 / 41` PASA · 2 excepciones de VM compartida)
 
 | Indicador | Meta (Unidad II) | Resultado observado en vivo (`v1.9`) | Evidencia |
 |---|---|---|---|

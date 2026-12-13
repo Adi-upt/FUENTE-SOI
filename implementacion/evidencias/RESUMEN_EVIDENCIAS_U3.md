@@ -32,6 +32,7 @@
 
 ---
 
-## 3. Estado Global de la Matriz de Pruebas (`39 / 39` en verde — `100%`)
+## 3. Estado Global de la Matriz de Pruebas (`39 / 41` PASA · `2` Excepciones VM Compartida)
 
-Todas las pruebas aplicables al entorno aislado `C:\SeveraSOI\` y al enlace privado `PARIGUANA-S01 ↔ MATTEOXPC` en [tests/results.csv](../../tests/results.csv) quedaron cerradas en estado **`PASA`** (`39 / 39`, `0` fallos): `PF-01..08` (8/8), `PN-01..11` (11/11), `PI-01..10` (10/10), `FI-01..06` (6/6) y `FW-01..04` (4/4). Los puertos administrativos de la VM compartida (`3389` RDP y `22` SSH) se mantienen operativos por política de administración del propietario de `PARIGUANA-S01`.
+En [tests/results.csv](../../tests/results.csv), **39 de 41** pruebas quedaron en estado **`PASA`** (`PF-01..08`, `PN-01..11`, `PI-01..10`, `FI-01..06` y `FW-01..04`). Las únicas dos pruebas marcadas como **`NO CUMPLE (Excepción VM compartida)`** corresponden a controles perimetrales del host compartido `PARIGUANA-S01`:
+- **`FW-05` (TCP `3389` RDP)** y **`FW-06` (TCP `22` SSH):** todos los puertos propios de `SeveraSOI` (`9080`, `9001`) y servicios internos (`445`, `5985`, `8000`, `8080`) resultaron cerrados al exterior (`False`), mientras que `3389` y `22` permanecen abiertos en el NSG de Azure por decisión operativa del propietario de la máquina virtual compartida para administración de otros proyectos.

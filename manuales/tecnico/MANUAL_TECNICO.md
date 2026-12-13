@@ -110,7 +110,7 @@ DATA_DIR=C:\SeveraSOI\ai-fallback\data
     -SourceDir C:\SeveraSOI\storage -BackupRoot C:\SeveraSOI\backups -RetentionCount 7
   ```
   Genera copia completa con `robocopy` y manifiesto `backup-manifest.json` con hashes `SHA-256` por archivo. Verificado en producción (`FI-06`) sobre el respaldo automático `20261213-020002`: **43/43 archivos** restaurados y verificados en **`1.91 s`** con **`0` discrepancias SHA-256** frente al manifiesto y al almacenamiento vivo (`20/20` docs y `9,496` chunks sincronizados).
-- **Verificación unitaria, integración y campo (`v1.9` — `39/39` en verde · `100%`):**
+- **Verificación unitaria, integración y campo (`v1.9` — `39/41` PASA · 2 excepciones de VM compartida en `FW-05`/`FW-06`):**
   - Java: `$env:JAVA_HOME="C:\Program Files\Java\jdk-21.0.12.1"; .\mvnw.cmd clean test package` (**15/15**, `BUILD SUCCESS`).
   - Python: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` (**6/6**).
   - Gold Set (`Q01..Q20`) sobre GPU `MATTEOXPC` (`Qwen2.5-14B-Instruct`): **20/20** en `<= 60 s` (máx. **`9.9 s`**, mediana **`3.81 s`**); **19/20** automático + `Q05` validada manualmente con `DOC-20` (**20/20 reales**, `5/5` abstenciones en `Q16..Q20`, `0` alucinaciones).

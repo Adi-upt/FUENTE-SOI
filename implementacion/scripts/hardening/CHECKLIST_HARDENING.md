@@ -29,6 +29,8 @@ Reglas según el **Informe de Unidad II, Tabla 8**:
 | FW-02 | Internet → Spring Boot 9080 / 8080 / MCP | No publicar / denegar | Verificado externo con `Test-NetConnection 9080 -> False` | [x] |
 | FW-03 | Internet → FastAPI PC TCP 9000 / VM 9001 | No publicar / denegar | Verificado en escaneo externo (`9001 -> False`; ligado exclusivamente a `127.0.0.1:9001`) | [x] |
 | FW-04 | Tailscale Azure → API PC TCP 9000 | Permitir solo equipo autorizado | Regla `SeveraSOI-RAG-9000-AzureOnly` en `MATTEOXPC:9000` verificada en vivo desde `PARIGUANA-S01` (`HTTP 200`, 20 PDFs / 9,496 chunks) | [x] |
+| FW-05 | Administrador autorizado → RDP Azure 3389 | Restringir por VPN o IP autorizada | **NO CUMPLE (Excepción VM compartida):** abierto en NSG por administración de `PARIGUANA-S01` | [ ] |
+| FW-06 | Cualquier otro origen → servicios internos | Denegar entrada por defecto | **NO CUMPLE (Excepción VM compartida):** `445`, `5985`, `8000`, `8080`, `9001`, `9080` cerrados (`False`); SSH `22` abierto en NSG por otros proyectos en la VM | [ ] |
 
 ## 3. Servicios persistentes
 - [x] Tareas programadas aisladas de ejecución continua: `SeveraSOI-Backend` (`127.0.0.1:9080`) y `SeveraSOI-AiFallback` (`127.0.0.1:9001`) con logs en `C:\SeveraSOI\logs\`.
