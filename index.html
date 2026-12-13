@@ -314,7 +314,7 @@
             <div class="card-body">
               <h5 class="card-title fw-bold text-primary">Entregables Funcionales y Documentales</h5>
               <ul class="list-group list-group-flush small">
-                <li class="list-group-item"><strong>Sistema Web Desplegado:</strong> <a href="https://asistente-upt.sytes.net" target="_blank" rel="noopener noreferrer">https://asistente-upt.sytes.net</a> (Bootstrap 5.3.3 autoalojado, portal académico, portal estudiante, panel administrativo PDF y vista de traza de 5 pasos).</li>
+                <li class="list-group-item"><strong>Sistema Web Desplegado (v1.9):</strong> <a href="https://asistente-upt.sytes.net" target="_blank" rel="noopener noreferrer">https://asistente-upt.sytes.net</a> (Bootstrap 5.3.3 autoalojado, portal académico, portal estudiante, panel admin con carpetas/colecciones PDF, guía conversacional y citas clicables <code>#page=N</code>).</li>
                 <li class="list-group-item"><strong>Manual Técnico:</strong> <a href="./manuales/tecnico/MANUAL_TECNICO.pdf" target="_blank">MANUAL_TECNICO.pdf</a> (<a href="./manuales/tecnico/MANUAL_TECNICO.md" target="_blank">Markdown</a>) — incluye control de cambios U2→U3 y trazabilidad APA 7.</li>
                 <li class="list-group-item"><strong>Manual de Usuario:</strong> <a href="./manuales/usuario/MANUAL_USUARIO.pdf" target="_blank">MANUAL_USUARIO.pdf</a> (<a href="./manuales/usuario/MANUAL_USUARIO.md" target="_blank">Markdown</a>).</li>
                 <li class="list-group-item"><strong>Evidencias Sanitizadas:</strong> <a href="./implementacion/evidencias/RESUMEN_EVIDENCIAS_U3.md" target="_blank">RESUMEN_EVIDENCIAS_U3.md</a> y <a href="./tests/results.csv" target="_blank">tests/results.csv</a>.</li>
@@ -355,9 +355,9 @@
         <div class="col-6 col-md-3">
           <div class="card metric-card shadow-sm h-100">
             <div class="card-body text-center">
-              <div class="display-6 fw-bold text-primary">19 / 20</div>
+              <div class="display-6 fw-bold text-primary">20 / 20</div>
               <div class="small fw-semibold">Precisión Gold Set (PN-11)</div>
-              <div class="text-muted" style="font-size: .78rem;">Meta U2: &ge; 16 / 20 (incl. 5/5 abstenciones)</div>
+              <div class="text-muted" style="font-size: .78rem;">Qwen2.5-14B MATTEOXPC (19/20 auto + Q05 DOC-20 · 0 alucinaciones)</div>
             </div>
           </div>
         </div>
@@ -366,7 +366,7 @@
             <div class="card-body text-center">
               <div class="display-6 fw-bold text-success">20 / 20</div>
               <div class="small fw-semibold">Latencia &le; 60 s (PN-06)</div>
-              <div class="text-muted" style="font-size: .78rem;">Máximo observado en vivo: 4.94 s</div>
+              <div class="text-muted" style="font-size: .78rem;">Mediana 3.81 s · Máx. 9.9 s en GPU local</div>
             </div>
           </div>
         </div>
@@ -404,26 +404,26 @@
             <tr>
               <td><strong>Código automatizado</strong></td>
               <td>Java JUnit 5 + Python unittest</td>
-              <td><strong>15/15</strong> pruebas Java (Hexagonal, CircuitBreaker, Security, MCP) + <strong>5/5</strong> Python RAG.</td>
+              <td><strong>15/15</strong> pruebas Java (Hexagonal, CircuitBreaker, Security, MCP) + <strong>6/6</strong> Python RAG (incl. carpetas PDF y dígitos BM25).</td>
               <td><span class="badge text-bg-success">PASA</span></td>
             </tr>
             <tr>
-              <td><strong>Funcionales (`PF-01..08`)</strong></td>
-              <td>Chat sin cuenta, citas PDF, abstención, carga/borrado, MCP, sesiones</td>
+              <td><strong>Funcionales (PF-01..08)</strong></td>
+              <td>Chat sin cuenta, carpetas PDF, citas <code>#page=N</code>, abstención, carga/borrado, MCP</td>
               <td><strong>20 PDFs reales</strong> (9,496 fragmentos); eliminación 10/10 TRAP con 0 citas posteriores; 5 herramientas MCP read-only.</td>
               <td><span class="badge text-bg-success">PASA</span></td>
             </tr>
             <tr>
-              <td><strong>Respaldo (`PN-05`)</strong></td>
+              <td><strong>Respaldo y Restauración (PN-05, FI-06)</strong></td>
               <td>Integridad SHA-256 en VM Azure</td>
-              <td><strong>33 archivos</strong> respaldados en <code>2.03 s</code> con <strong>0 discrepancias SHA-256</strong> y retención de 7 copias.</td>
+              <td><strong>43/43 archivos</strong> restaurados y verificados en <code>1.91 s</code> con <strong>0 discrepancias SHA-256</strong> y retención de 7 copias.</td>
               <td><span class="badge text-bg-success">PASA</span></td>
             </tr>
             <tr>
-              <td><strong>Red / Nodo remoto (`FI-02`, `FW-04`)</strong></td>
-              <td>Enlace Tailscale hacia <code>MATTEOXPC:9000</code></td>
-              <td><code>PARIGUANA-S01</code> ↔ <code>MATTEOXPC</code> en 55 ms vía Tailscale; pruebas finales sobre <code>:9000</code> pendientes de encendido del nodo GPU.</td>
-              <td><span class="badge text-bg-warning text-dark">PENDIENTE NODO GPU</span></td>
+              <td><strong>Red / Failover Tailscale (FI-02, FW-03, FW-04)</strong></td>
+              <td>Enlace Tailscale <code>PARIGUANA-S01</code> ↔ <code>MATTEOXPC:9000</code></td>
+              <td><code>tailscale down</code> conmutó a Groq (<code>OPEN</code>, 0% caída); <code>tailscale up</code> recuperó <code>CLOSED</code> (<code>MATTEOXPC</code>) en <strong>26 s</strong> sin reiniciar Java; puerto <code>9001</code> cerrado al exterior.</td>
+              <td><span class="badge text-bg-success">PASA</span></td>
             </tr>
           </tbody>
         </table>
@@ -440,7 +440,7 @@
           <div class="card border-0 shadow-sm h-100">
             <div class="card-body small">
               <p><strong>1. Arquitectura desacoplada y verificable:</strong> La combinación de Arquitectura Hexagonal con Circuit Breaker (State), Strategy y Template Method permitió desplegar en Azure de forma aislada respecto a servicios previos de la VM y habilitar respaldo automático ante desconexión de <code>MATTEOXPC</code> sin tocar el núcleo de negocio.</p>
-              <p class="mb-0"><strong>2. Recuperación bilingüe y fidelidad:</strong> El enfoque híbrido BM25 + coseno + expansión técnica ES→EN elevó la precisión medida en el Gold Set a <strong>19/20 (95%)</strong> manteniendo todas las latencias por debajo de <strong>5 s</strong> y garantizando abstención limpia cuando la evidencia no existe en los manuales.</p>
+              <p class="mb-0"><strong>2. Recuperación bilingüe y fidelidad en GPU local:</strong> El enfoque híbrido BM25 + coseno + expansión técnica ES→EN sobre <code>MATTEOXPC</code> (<code>Qwen2.5-14B-Instruct</code>) alcanzó <strong>20/20 reales (19/20 automático + Q05 validada en DOC-20)</strong> con mediana de <strong>3.81 s</strong>, <strong>0 alucinaciones</strong> y <strong>5/5 abstenciones limpias</strong>.</p>
             </div>
           </div>
         </div>

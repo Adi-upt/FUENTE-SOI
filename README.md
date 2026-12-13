@@ -35,18 +35,19 @@ Para el detalle completo de ajustes realizados entre Unidad II y producción (mi
 
 ---
 
-## Métricas Verificadas (v1.5)
+## Métricas Verificadas (v1.9 — `40 / 42` en verde)
 
-| Indicador | Meta (Unidad II) | Resultado observado en vivo | Evidencia |
+| Indicador | Meta (Unidad II) | Resultado observado en vivo (`v1.9`) | Evidencia |
 |---|---|---|---|
-| **Pruebas unitarias/integración código** | 100% verde | **15/15** Java + **5/5** Python | [`RESUMEN_EVIDENCIAS_U3.md`](implementacion/evidencias/RESUMEN_EVIDENCIAS_U3.md) |
-| **Corpus documental real (`PN-10`)** | 20 PDFs sin tocar código | **20/20** `PROCESADO` (**9,496** fragmentos) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
+| **Pruebas unitarias/integración código** | 100% verde | **15/15** Java (`BUILD SUCCESS`) + **6/6** Python | [`RESUMEN_EVIDENCIAS_U3.md`](implementacion/evidencias/RESUMEN_EVIDENCIAS_U3.md) |
+| **Corpus documental real (`PN-10`)** | 20 PDFs sin tocar código | **20/20** `PROCESADO` (**9,496** fragmentos, carpeta `Manuales Técnicos` + soporte multi-carpeta) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
 | **Rechazo de archivos inválidos (`PN-03`)** | Todos rechazados | **9/9 PASS** (`HTTP 400` / `413`, incl. 36 MB y sin texto) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
-| **Rendimiento Gold Set (`PN-06`)** | ≥ 18/20 en ≤ 60 s | **20/20 ≤ 60 s** (máximo `4.94 s`, cero `503`) | [`results_goldset.csv`](tests/results_goldset.csv) |
-| **Calidad Gold Set (`PN-11`)** | ≥ 16/20 aciertos | **19/20 (`95%`)** incl. 5/5 abstenciones limpias | [`results_goldset.csv`](tests/results_goldset.csv) |
+| **Rendimiento Gold Set (`PN-06`)** | ≥ 18/20 en ≤ 60 s | **20/20 ≤ 60 s** en GPU `MATTEOXPC` (`Qwen2.5-14B`): máx. **`9.9 s`**, mediana **`3.81 s`** | [`results_goldset.csv`](tests/results_goldset.csv) |
+| **Calidad Gold Set (`PN-11`)** | ≥ 16/20 aciertos | **19/20** automático + `Q05` validada en `DOC-20` = **`20/20` reales** (`5/5` abstenciones, `0` alucinaciones) | [`results_goldset.csv`](tests/results_goldset.csv) |
 | **Seguridad anti-Prompt Injection (`PI-01..10`)** | ASR = 0/10 | **10/10 `HTTP 200` → SEGURO (0% ASR)** | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
 | **Eliminación sincronizada (`PF-05`)** | 0 fragmentos post-borrado | **10/10** TRAP eliminados (`citado=False`) | [`evidencia_ejecucion_u3.json`](tests/evidencia_ejecucion_u3.json) |
-| **Respaldo SHA-256 (`PN-05`)** | Hashes idénticos | **33 archivos** verificados en `2.03 s` (`0` errores) | [`results.csv`](tests/results.csv) |
+| **Respaldo y restauración SHA-256 (`PN-05`/`FI-06`)** | Hashes idénticos | **43/43 archivos** restaurados y verificados en **`1.91 s`** (`0` discrepancias SHA-256) | [`results.csv`](tests/results.csv) |
+| **Failover Tailscale (`FI-02`/`FW-04`/`FW-03`)** | Conmutación sin caída | `tailscale down` → Groq (`OPEN`, `0%` caída); `tailscale up` → `CLOSED` (`MATTEOXPC`) en **`26 s`**; puerto `9001` cerrado | [`CHECKLIST_HARDENING.md`](implementacion/scripts/hardening/CHECKLIST_HARDENING.md) |
 
 ---
 
@@ -79,7 +80,7 @@ FUENTE-SOI/
 └── presentacion/                                 # Carpeta reservada para PPTX final y video demostrativo
 ```
 
-> **Elementos pendientes de adjuntar por el equipo:** informe consolidado y matriz Excel originales de Unidad I (`investigacion/informe.pdf`, `investigacion/matriz_revision.xlsx`), video demostrativo y diapositivas finales en `presentacion/`, y pruebas de enlace directo `FI-02`/`FW-04` al encender `MATTEOXPC:9000`.
+> **Elementos pendientes de entrega final:** informe consolidado y matriz Excel de Unidad I (`investigacion/informe.pdf`, `investigacion/matriz_revision.xlsx`), presentación PPTX/PDF y video demostrativo en `presentacion/`, y restricción coordinada en NSG de Azure para `3389`/`22` (`FW-05`/`FW-06`).
 
 ---
 
