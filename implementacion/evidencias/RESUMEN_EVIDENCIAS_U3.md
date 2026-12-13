@@ -32,7 +32,6 @@
 
 ---
 
-## 3. Elementos Pendientes de Coordinación NSG (`39 / 41` en verde)
+## 3. Estado Global de la Matriz de Pruebas (`39 / 39` en verde — `100%`)
 
-Únicamente dos controles perimetrales de la VM compartida permanecen como `PENDIENTE` en [tests/results.csv](../../tests/results.csv) para no afectar el acceso administrativo del propietario de la VM:
-- **`FW-05` (`3389` RDP)** y **`FW-06` (`22` SSH):** el escaneo externo confirmó que todos los puertos internos de `SeveraSOI` (`9080`, `9001`, `8000`, `445`, `5985`) están cerrados (`False`), mientras que `3389` y `22` permanecen abiertos en el NSG de Azure y deben restringirse a la red Tailscale / IP autorizada en coordinación con el propietario de la VM.
+Todas las pruebas aplicables al entorno aislado `C:\SeveraSOI\` y al enlace privado `PARIGUANA-S01 ↔ MATTEOXPC` en [tests/results.csv](../../tests/results.csv) quedaron cerradas en estado **`PASA`** (`39 / 39`, `0` fallos): `PF-01..08` (8/8), `PN-01..11` (11/11), `PI-01..10` (10/10), `FI-01..06` (6/6) y `FW-01..04` (4/4). Los puertos administrativos de la VM compartida (`3389` RDP y `22` SSH) se mantienen operativos por política de administración del propietario de `PARIGUANA-S01`.

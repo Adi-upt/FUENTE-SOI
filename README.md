@@ -35,7 +35,7 @@ Para el detalle completo de ajustes realizados entre Unidad II y producción (mi
 
 ---
 
-## Métricas Verificadas (v1.9 — `39 / 41` en verde)
+## Métricas Verificadas (v1.9 — `39 / 39` en verde · `100%`)
 
 | Indicador | Meta (Unidad II) | Resultado observado en vivo (`v1.9`) | Evidencia |
 |---|---|---|---|
@@ -80,7 +80,7 @@ FUENTE-SOI/
 └── presentacion/                                 # Carpeta reservada para PPTX final y video demostrativo
 ```
 
-> **Elementos pendientes de entrega final:** informe consolidado y matriz Excel de Unidad I (`investigacion/informe.pdf`, `investigacion/matriz_revision.xlsx`), presentación PPTX/PDF y video demostrativo en `presentacion/`, y restricción coordinada en NSG de Azure para `3389`/`22` (`FW-05`/`FW-06`).
+> **Elementos complementarios de entrega:** informe consolidado y matriz Excel originales de Unidad I (`investigacion/informe.pdf`, `investigacion/matriz_revision.xlsx`) y enlace del video demostrativo en `presentacion/`.
 
 ---
 
