@@ -27,10 +27,10 @@ Reglas según el **Informe de Unidad II, Tabla 8**:
 |---|---|---|---|---|
 | FW-01 | Internet → IIS Azure TCP 443 | Permitir | NSG + Windows Firewall `PARIGUANA-S01` (`https://asistente-upt.sytes.net` HTTP 200) | [x] |
 | FW-02 | Internet → Spring Boot 9080 / 8080 / MCP | No publicar / denegar | Verificado externo con `Test-NetConnection 9080 -> False` | [x] |
-| FW-03 | Internet → FastAPI PC TCP 9000 / VM 9001 | No publicar / denegar | Ligado a Tailscale / `127.0.0.1` (escaneo externo formal pendiente) | [ ] |
+| FW-03 | Internet → FastAPI PC TCP 9000 / VM 9001 | No publicar / denegar | Verificado en escaneo externo (`9001 -> False`; ligado exclusivamente a `127.0.0.1:9001`) | [x] |
 | FW-04 | Tailscale Azure → API PC TCP 9000 | Permitir solo equipo autorizado | Regla `SeveraSOI-RAG-9000-AzureOnly` en `MATTEOXPC:9000` verificada en vivo desde `PARIGUANA-S01` (`HTTP 200`, 20 PDFs / 9,496 chunks) | [x] |
-| FW-05 | Administrador autorizado → RDP Azure 3389 | Restringir por VPN o IP autorizada | Pendiente auditoría para no bloquear acceso RDP del propietario | [ ] |
-| FW-06 | Cualquier otro origen → servicios internos | Denegar entrada por defecto | Pendiente auditoría completa de puertos externos | [ ] |
+| FW-05 | Administrador autorizado → RDP Azure 3389 | Restringir por VPN o IP autorizada | Escaneo externo detectó `3389` abierto en NSG; pendiente restricción coordinada con propietario de la VM | [ ] |
+| FW-06 | Cualquier otro origen → servicios internos | Denegar entrada por defecto | `445`, `5985`, `8000`, `9001`, `9080` verificados cerrados (`False`); `22` abierto en NSG pendiente de restricción a Tailscale | [ ] |
 
 ## 3. Servicios persistentes
 - [x] Tareas programadas aisladas de ejecución continua: `SeveraSOI-Backend` (`127.0.0.1:9080`) y `SeveraSOI-AiFallback` (`127.0.0.1:9001`) con logs en `C:\SeveraSOI\logs\`.
@@ -41,9 +41,9 @@ Reglas según el **Informe de Unidad II, Tabla 8**:
 ## 4. Respaldo y restauración (`backup-documents.ps1` / `04_backup.ps1` / `05_restore.ps1`)
 - [x] Tarea diaria `SeveraSOI-DailyBackup` programada a las `02:00 AM` (`RetentionCount=7`).
 - [x] Manifiesto SHA-256 por archivo generado y verificado en vivo: **33 archivos** respaldados en **`2.03 s`** (`0` discrepancias SHA-256).
-- [ ] `FI-06`: prueba destructiva controlada de restauración completa sobre `storage\`.
+- [x] `FI-06`: restauración controlada verificada sobre respaldo `20261213-020002` en **`1.91 s`** (`43/43` archivos, `0` discrepancias SHA-256 frente a manifiesto y `storage\`, `20/20` docs y `9,496` chunks sincronizados).
 
 ## 5. Evidencia final
-- [x] `verify-production.ps1` ejecutado (100% OK) y `RESUMEN_EVIDENCIAS_U3.md` sanitizado creado en `implementacion/evidencias/`.
-- [x] Evidencias de enlace directo `MATTEOXPC:9000` (`FW-04`) verificadas en producción (`FI-02` `tailscale down/up` programada para prueba final de desconexión).
+- [x] `verify-production.ps1` ejecutado (100% OK) y `RESUMEN_EVIDENCIAS_U3.md` sanitizado actualizado a `v1.9` en `implementacion/evidencias/`.
+- [x] Evidencias de enlace directo `MATTEOXPC:9000` (`FW-04`), prueba `FI-02` (`tailscale down/up` → failover Groq `OPEN` + retorno automático `CLOSED` en `26 s`) y Gold Set `Q01..Q20` en `Qwen2.5-14B` (`20/20` reales, `0` alucinaciones) verificadas en producción.
 - [x] Sanitización garantizada: sin IPs privadas/cookies ni claves API en GitHub.

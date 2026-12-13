@@ -35,6 +35,13 @@
     <aside class="col-lg-3 d-flex flex-column justify-content-between" style="min-height: 82vh;">
       <div>
         <button id="btnNewChat" type="button" class="btn btn-figma-dark w-100 mb-3">+ Nueva conversación</button>
+        <div class="mb-3">
+          <label for="folderSelect" class="small text-muted fw-bold d-block mb-1">CARPETA DE DOCUMENTOS</label>
+          <select id="folderSelect" class="form-select form-select-sm">
+            <option value="">Todas las carpetas</option>
+            <option th:each="f : ${folders}" th:value="${f}" th:text="${f}">Manuales Técnicos</option>
+          </select>
+        </div>
         <div class="small text-muted fw-bold mb-2">CONSULTAS SUGERIDAS</div>
         <button type="button" class="sidebar-nav-btn quick-q">¿Qué propiedad de Spring Boot cambia el puerto HTTP del servidor embebido?</button>
         <button type="button" class="sidebar-nav-btn quick-q">¿Sobre qué protocolo de transporte encapsula WireGuard los paquetes cifrados?</button>
@@ -173,10 +180,12 @@
     if (demoSubmitBtn) demoSubmitBtn.disabled = true;
 
     try {
+      const folderSelect = document.getElementById('folderSelect');
+      const selectedFolder = folderSelect ? (folderSelect.value || null) : null;
       const resp = await fetch('/api/chat/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, topK: 5 })
+        body: JSON.stringify({ question: q, topK: 5, folder: selectedFolder })
       });
       const data = await resp.json();
 

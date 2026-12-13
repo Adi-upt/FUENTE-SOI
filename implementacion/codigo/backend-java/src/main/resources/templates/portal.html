@@ -210,6 +210,13 @@
           <a href="/asistente" class="small text-decoration-none">Expandir</a>
         </div>
 
+        <div class="mb-2">
+          <select id="portalFolderSelect" class="form-select form-select-sm" aria-label="Carpeta de documentos">
+            <option value="">Todas las carpetas</option>
+            <option th:each="f : ${folders}" th:value="${f}" th:text="${f}">Manuales Técnicos</option>
+          </select>
+        </div>
+
         <div id="portalChatMessages" class="flex-grow-1 overflow-auto pe-1 d-flex flex-column gap-2">
           <div class="chat-bubble-bot">
             Hola, soy el asistente de la <strong>Universidad Privada de Tacna</strong>.
@@ -276,10 +283,12 @@
     if (chatSubmitBtn) chatSubmitBtn.disabled = true;
 
     try {
+      const portalFolderSelect = document.getElementById('portalFolderSelect');
+      const selectedFolder = portalFolderSelect ? (portalFolderSelect.value || null) : null;
       const resp = await fetch('/api/chat/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, topK: 4 })
+        body: JSON.stringify({ question: q, topK: 4, folder: selectedFolder })
       });
       const data = await resp.json();
 

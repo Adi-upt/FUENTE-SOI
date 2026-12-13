@@ -6,9 +6,12 @@ import java.time.Instant;
  * Entidad de dominio que representa un documento PDF técnico y su estado de sincronización.
  */
 public class Document {
+    public static final String DEFAULT_FOLDER = "Manuales Técnicos";
+
     private String documentId;
     private String originalName;
     private String title;
+    private String folder = DEFAULT_FOLDER;
     private String relativePath;
     private String sha256;
     private long sizeBytes;
@@ -79,6 +82,14 @@ public class Document {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getFolder() {
+        return (folder == null || folder.isBlank()) ? DEFAULT_FOLDER : folder;
+    }
+
+    public void setFolder(String folder) {
+        this.folder = (folder == null || folder.isBlank()) ? DEFAULT_FOLDER : folder.trim();
     }
 
     public String getRelativePath() {

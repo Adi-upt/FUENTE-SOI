@@ -32,6 +32,7 @@ public class WebViewController {
                 .filter(d -> d.getStatus() == DocumentStatus.PROCESADO)
                 .toList();
         model.addAttribute("activeDocuments", activeDocs);
+        model.addAttribute("folders", extractFolders(activeDocs));
         model.addAttribute("calendarEvents", academicDataPort.getAcademicCalendar());
         model.addAttribute("isAuthenticated", isAuthenticated(authentication));
         return "index";
@@ -56,6 +57,7 @@ public class WebViewController {
         model.addAttribute("tramites", academicDataPort.getTramitesForStudent(user, null));
         model.addAttribute("calendarEvents", academicDataPort.getAcademicCalendar());
         model.addAttribute("tickets", academicDataPort.listTicketsForStudent(user));
+        model.addAttribute("folders", extractActiveFolders());
         return "portal";
     }
 
@@ -67,13 +69,32 @@ public class WebViewController {
         model.addAttribute("isAuthenticated", auth);
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("username", auth ? authentication.getName() : "Invitado");
+        model.addAttribute("folders", extractActiveFolders());
         return "asistente";
     }
 
     @GetMapping("/admin")
     public String admin(Model model) {
-        model.addAttribute("documents", manageDocumentUseCase.listAll());
+        List<Document> allDocs = manageDocumentUseCase.listAll();
+        model.addAttribute("documents", allDocs);
+        model.addAttribute("folders", extractFolders(allDocs));
         return "admin";
+    }
+
+    private List<String> extractActiveFolders() {
+        List<Document> activeDocs = manageDocumentUseCase.listAll().stream()
+                .filter(d -> d.getStatus() == DocumentStatus.PROCESADO)
+                .toList();
+        return extractFolders(activeDocs);
+    }
+
+    private static List<String> extractFolders(List<Document> docs) {
+        List<String> list = docs.stream()
+                .map(Document::getFolder)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+        return list.isEmpty() ? List.of(Document.DEFAULT_FOLDER) : list;
     }
 
     private static boolean isAuthenticated(Authentication authentication) {

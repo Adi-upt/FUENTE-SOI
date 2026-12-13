@@ -29,6 +29,13 @@ public abstract class AbstractRagQueryTemplate {
         boolean asksForHuman = wantsHumanHandoff(qLower);
 
         List<Document> activeDocs = loadActiveDocuments();
+        String requestedFolder = (context.folder() == null) ? "" : context.folder().trim();
+        if (!requestedFolder.isEmpty() && !"ALL".equalsIgnoreCase(requestedFolder)) {
+            String targetFolder = requestedFolder;
+            activeDocs = activeDocs.stream()
+                    .filter(d -> d.getFolder().equalsIgnoreCase(targetFolder))
+                    .toList();
+        }
 
         if (asksForIdentity(qLower)) {
             String idMsg = authenticated

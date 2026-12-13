@@ -42,12 +42,14 @@ public class DocumentController {
     public ResponseEntity<Document> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "title", required = false) String title,
+            @RequestParam(value = "folder", required = false) String folder,
             Authentication authentication
     ) throws IOException {
         String actor = authentication != null ? authentication.getName() : "admin";
         Document doc = manageDocumentUseCase.uploadAndIndex(
                 file.getOriginalFilename(),
                 title,
+                folder,
                 file.getBytes(),
                 actor
         );

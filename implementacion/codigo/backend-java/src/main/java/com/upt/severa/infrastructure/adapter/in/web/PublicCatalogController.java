@@ -35,6 +35,7 @@ public class PublicCatalogController {
                 .map(d -> Map.<String, Object>of(
                         "documentId", d.getDocumentId(),
                         "title", d.getTitle(),
+                        "folder", d.getFolder(),
                         "originalName", d.getOriginalName(),
                         "version", d.getVersion(),
                         "status", "vigente"

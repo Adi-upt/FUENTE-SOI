@@ -31,7 +31,8 @@ public class ChatController {
     public record ChatRequest(
             @NotBlank(message = "La pregunta es obligatoria") String question,
             String sessionId,
-            @Min(1) @Max(10) Integer topK
+            @Min(1) @Max(10) Integer topK,
+            String folder
     ) {
     }
 
@@ -41,7 +42,7 @@ public class ChatController {
                 ? authentication.getName()
                 : "public-user";
         int topK = request.topK() == null ? 5 : request.topK();
-        return askQuestionUseCase.ask(new ConversationContext(request.sessionId(), request.question(), topK, actor));
+        return askQuestionUseCase.ask(new ConversationContext(request.sessionId(), request.question(), topK, actor, request.folder()));
     }
 
     @GetMapping("/health")

@@ -170,7 +170,10 @@
         <div style="max-height: 360px; overflow-y: auto;" class="pe-1">
           <div th:each="doc : ${activeDocuments}" class="d-flex justify-content-between align-items-center py-2 border-bottom">
             <div class="pe-2">
-              <div class="fw-semibold small" th:text="${doc.title}">Reglamento Académico</div>
+              <div class="fw-semibold small">
+                <span th:text="${doc.title}">Reglamento Académico</span>
+                <span class="pill-blue ms-1" th:text="${doc.folder}">Manuales Técnicos</span>
+              </div>
               <div class="text-muted" style="font-size: 0.75rem;" th:text="${doc.originalName}">reglamento.pdf</div>
             </div>
             <a th:href="@{'/api/public/documents/' + ${doc.documentId} + '/file'}" target="_blank"

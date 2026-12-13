@@ -101,11 +101,11 @@ def _tokenize_bm25(text: str) -> List[str]:
     stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
     tokens: List[str] = []
     for raw in re.findall(r"[a-z0-9]+(?:[.:_\-][a-z0-9]+)*", stripped):
-        if len(raw) > 1 and raw not in _STOPWORDS:
+        if (len(raw) > 1 or raw.isdigit()) and raw not in _STOPWORDS:
             tokens.append(raw)
         if any(sep in raw for sep in (".", ":", "_", "-")):
             for sub in re.split(r"[.:_\-]+", raw):
-                if len(sub) > 1 and sub not in _STOPWORDS and sub != raw:
+                if (len(sub) > 1 or sub.isdigit()) and sub not in _STOPWORDS and sub != raw:
                     tokens.append(sub)
     return tokens
 

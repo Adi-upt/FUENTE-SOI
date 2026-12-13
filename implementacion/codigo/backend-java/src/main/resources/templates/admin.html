@@ -37,27 +37,44 @@
     <h1 class="h5 fw-bold mb-3">Cargar e Indexar Nuevo Documento Oficial PDF</h1>
     <div id="uploadAlert" class="alert d-none small"></div>
     <form id="uploadForm" class="row g-3 align-items-end">
-      <div class="col-md-4">
+      <div class="col-md-3">
         <label class="form-label small fw-medium" for="docTitle">Título oficial</label>
         <input id="docTitle" type="text" class="form-control" placeholder="Ej.: Reglamento Académico UPT 2026" />
       </div>
-      <div class="col-md-5">
+      <div class="col-md-3">
+        <label class="form-label small fw-medium" for="docFolder">Carpeta / Colección</label>
+        <input id="docFolder" type="text" list="folderSuggestions" class="form-control" value="Manuales Técnicos" placeholder="Ej.: Carpeta 02 - Pruebas" />
+        <datalist id="folderSuggestions">
+          <option th:each="f : ${folders}" th:value="${f}"></option>
+        </datalist>
+      </div>
+      <div class="col-md-4">
         <label class="form-label small fw-medium" for="pdfFile">Archivo PDF (máx. 35 MB)</label>
         <input id="pdfFile" type="file" accept="application/pdf,.pdf" class="form-control" required />
       </div>
-      <div class="col-md-3">
+      <div class="col-md-2">
         <button id="uploadBtn" type="submit" class="btn btn-figma-dark w-100">Subir e Indexar</button>
       </div>
     </form>
   </div>
 
   <div class="figma-card p-4">
-    <h2 class="h5 fw-bold mb-3">Documentos indexados</h2>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">Documentos indexados</h2>
+      <div class="d-flex align-items-center gap-2">
+        <label for="adminFolderFilter" class="small text-secondary mb-0">Filtrar carpeta:</label>
+        <select id="adminFolderFilter" class="form-select form-select-sm" style="width: auto; min-width: 190px;">
+          <option value="">Todas las carpetas</option>
+          <option th:each="f : ${folders}" th:value="${f}" th:text="${f}">Manuales Técnicos</option>
+        </select>
+      </div>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm align-middle mb-0">
         <thead>
         <tr>
           <th>Título</th>
+          <th>Carpeta</th>
           <th>Archivo</th>
           <th>Estado</th>
           <th>Chunks</th>
@@ -66,8 +83,9 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="doc : ${documents}">
+        <tr th:each="doc : ${documents}" th:attr="data-folder=${doc.folder}">
           <td class="fw-medium" th:text="${doc.title}">Título</td>
+          <td><span class="pill-blue" th:text="${doc.folder}">Manuales Técnicos</span></td>
           <td class="small text-muted" th:text="${doc.originalName}">manual.pdf</td>
           <td>
             <span th:classappend="${doc.status.name() == 'PROCESADO' ? 'pill-online' : (doc.status.name() == 'ELIMINADO' ? 'pill-gray' : 'pill-amber')}"
@@ -124,12 +142,16 @@
     e.preventDefault();
     const fileInput = document.getElementById('pdfFile');
     const titleInput = document.getElementById('docTitle');
+    const folderInput = document.getElementById('docFolder');
     if (!fileInput.files.length) return;
 
     const formData = new FormData();
     formData.append('file', fileInput.files[0]);
     if (titleInput.value.trim()) {
       formData.append('title', titleInput.value.trim());
+    }
+    if (folderInput && folderInput.value.trim()) {
+      formData.append('folder', folderInput.value.trim());
     }
 
     uploadAlert.className = 'alert alert-info small';
@@ -146,6 +168,14 @@
       uploadAlert.className = 'alert alert-danger small';
       uploadAlert.textContent = body.message || 'Error al cargar documento.';
     }
+  });
+
+  document.getElementById('adminFolderFilter').addEventListener('change', (e) => {
+    const selected = e.target.value;
+    document.querySelectorAll('tbody tr[data-folder]').forEach(row => {
+      const f = row.getAttribute('data-folder') || '';
+      row.classList.toggle('d-none', Boolean(selected) && f !== selected);
+    });
   });
 
   document.querySelectorAll('.btn-delete').forEach(btn => {

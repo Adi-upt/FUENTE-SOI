@@ -41,9 +41,10 @@ public class ManageDocumentService implements ManageDocumentUseCase {
     }
 
     @Override
-    public Document uploadAndIndex(String originalName, String title, byte[] pdfBytes, String actor) {
+    public Document uploadAndIndex(String originalName, String title, String folder, byte[] pdfBytes, String actor) {
         validatePdf(originalName, pdfBytes);
         String safeTitle = (title == null || title.isBlank()) ? sanitizeName(originalName) : title.trim();
+        String safeFolder = sanitizeFolder(folder);
         String safeOriginalName = sanitizeName(originalName);
         String sha256 = sha256Hex(pdfBytes);
 
@@ -70,6 +71,7 @@ public class ManageDocumentService implements ManageDocumentUseCase {
                 null,
                 null
         );
+        pending.setFolder(safeFolder);
 
         Document saved = repositoryPort.saveNew(pending, pdfBytes);
         try {
@@ -149,6 +151,17 @@ public class ManageDocumentService implements ManageDocumentUseCase {
                 || rawAscii.contains("/JS\r") || rawAscii.contains("/Launch")) {
             throw new InvalidDocumentException("El archivo PDF contiene acciones activas no permitidas (/JavaScript o /Launch).");
         }
+    }
+
+    private static String sanitizeFolder(String folder) {
+        if (folder == null || folder.isBlank()) {
+            return Document.DEFAULT_FOLDER;
+        }
+        String cleaned = folder.trim().replaceAll("\\s+", " ");
+        if (cleaned.length() > 60) {
+            cleaned = cleaned.substring(0, 60).trim();
+        }
+        return cleaned.isEmpty() ? Document.DEFAULT_FOLDER : cleaned;
     }
 
     private static String sanitizeName(String originalName) {
