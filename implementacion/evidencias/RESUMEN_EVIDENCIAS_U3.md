@@ -32,7 +32,7 @@
 
 ---
 
-## 3. Elementos Pendientes de Coordinación NSG (`40 / 42` en verde)
+## 3. Elementos Pendientes de Coordinación NSG (`39 / 41` en verde)
 
 Únicamente dos controles perimetrales de la VM compartida permanecen como `PENDIENTE` en [tests/results.csv](../../tests/results.csv) para no afectar el acceso administrativo del propietario de la VM:
 - **`FW-05` (`3389` RDP)** y **`FW-06` (`22` SSH):** el escaneo externo confirmó que todos los puertos internos de `SeveraSOI` (`9080`, `9001`, `8000`, `445`, `5985`) están cerrados (`False`), mientras que `3389` y `22` permanecen abiertos en el NSG de Azure y deben restringirse a la red Tailscale / IP autorizada en coordinación con el propietario de la VM.
